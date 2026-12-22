@@ -6,12 +6,12 @@ if char:
     char=re.sub(r'<\?xml.*?\?>','',char).strip()
     char=re.sub(r'<svg\b','<svg id="char" class="in-up" style="animation-delay:.75s" role="img" aria-label="Illustration of me standing on top of the planet"',char,1)
 else: char='<div id="char" style="width:90px;background:#f1f0ea"></div>'
-css=R('src/shell.css')+'\n'+R('src/lab.css')
+css=R('src/shell.css')+'\n'+R('src/lab.css')+'\n'+R('src/games.css')
 html=R('src/shell.html').replace('__CHAR__',char)+'\n'+R('src/lab.html')
 pre='const RAW = `'+tracks+'`;\nconst $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];\nconst REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;\nconst esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[m]));\n'
 scripts=[R('src/data.js'),R('scene.bundle.js'),R('pages.bundle.js')]
 # main script: pre + lab + shell; bundles go in their own scoped script tags
-main=pre+'\n'+R('src/lab.js')+'\n'+R('src/shell.js')
+main=pre+'\n'+R('src/games.js')+'\n'+R('src/lab.js')+'\n'+R('src/shell.js')
 # bundles/data must load BEFORE main; but pre defines globals pages.js may not need
 head='''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

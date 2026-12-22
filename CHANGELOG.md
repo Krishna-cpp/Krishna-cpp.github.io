@@ -4,3 +4,16 @@
 - build.py: read/write UTF-8 so the build works on Windows.
 - tests/smoke.mjs (Node Playwright, SwiftShader WebGL): 1440/390/320 overflow, console errors, menu/pages/drawer/games/terminal. `npm test`, `npm run shots`. Old python tests moved to tests/legacy.
 - Deploy target: GitHub Pages on a new repo `Krishna-cpp/Krishna-cpp.github.io` (root URL). The existing `Krishna-cpp/portfolio` repo (Vite site on Vercel) was left untouched on purpose.
+- Live at https://krishna-cpp.github.io/ (GitHub Pages, main branch root). CLAUDE.md / PROMPT.md / README_FIRST.md are git-ignored because CLAUDE.md names private repos.
+
+## Cycle 1 (2026-12-22): new arcade + drawer restyle
+- Krishna asked to scrap the old games. Snake, 2048, Minesweeper and Descent are gone.
+- New full-screen **Arcade** (src/games.js + src/games.css) with the pages' clip-path wipe, big tile grid, best scores in localStorage, Esc/back, focus trap, haptics only after a user gesture:
+  - **Orbit**: one-tap orbit hopping around a planet; dodge rocks, grab data packets; speeds up.
+  - **Loss Landscape**: 4 loss surfaces (ravine, Rosenbrock banana, two valleys, plateau); choose SGD / Momentum / Adam + log-scale learning rate; reach the global minimum in the fewest steps. Every level was checked in simulation to be winnable, and the optimizers behave differently.
+  - **Layers**: stacking game where each block is a neural-net layer; perfect drops in a row widen it back.
+  - **Epoch**: guess the five-letter CS term in six tries; each answer comes with a one-line definition.
+- Drawer restyled to the world's language: 22px rounded panel, clip-path open, lime pill tabs, lime scrollbars, rounded buttons, styled terminal (it had no styles before), film cards, lime toast, rounded command palette with lime selection. Launcher is now a glass pill matching the project chip.
+- Planet render loop pauses ~0.8s after a full-screen page or the arcade covers it (battery + perf).
+- No `shadowBlur` and no backdrop blur over animated canvases (both were stalling software rendering and would hurt phones); glows are a pre-rendered sprite; idle overlay repaints throttled to ~4fps.
+- Page text is no longer selectable while dragging the planet.

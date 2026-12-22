@@ -185,7 +185,9 @@ const W = {
     this.bind();
     this.layout();
     this.last=performance.now();
-    const loop=(t)=>{this._raf=requestAnimationFrame(loop); if(document.hidden){this.last=t;return;} const dt=Math.min(.05,(t-this.last)/1000);this.last=t;this.frame(dt);};
+    const hc=document.documentElement.classList;let covT=0;
+    // pause when the tab is hidden, or ~0.8s after a full-screen page/arcade has covered the planet
+    const loop=(t)=>{this._raf=requestAnimationFrame(loop); const cov=hc.contains('pages-open')||hc.contains('arc-open'); if(cov){covT=covT||t}else covT=0; if(document.hidden||(cov&&t-covT>800)){this.last=t;return;} const dt=Math.min(.05,(t-this.last)/1000);this.last=t;this.frame(dt);};
     this._raf=requestAnimationFrame(loop);
     return {webgl:this.webgl};
   },

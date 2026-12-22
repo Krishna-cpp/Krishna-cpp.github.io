@@ -6,7 +6,8 @@
 :root{--bg:#050505;--fg:#f1f0ea;--fgrgb:241,240,234;--dim:#85817a;--soft:#c8c4bc;--panel:#101012;--line:rgba(var(--fgrgb),.16);--red:#e5233b;--lime:#c6ff3d;--sans:"BG",system-ui,sans-serif;--ser:"IS",Georgia,serif;--mono:"JBM",ui-monospace,Menlo,Consolas,monospace;--pad:clamp(16px,2.6vw,36px);--cx:50vw;--cy:56vh;--ch:clamp(300px,44vh,480px)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-text-size-adjust:100%}
-body{font-size:16px;line-height:1.4}
+body{font-size:16px;line-height:1.4;-webkit-user-select:none;user-select:none}
+.pg,.lab .pn,.lab input,.cmd input{-webkit-user-select:text;user-select:text}
 a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ::selection{background:var(--lime);color:#000}
 :focus-visible{outline:2px solid var(--lime);outline-offset:3px}

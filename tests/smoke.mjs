@@ -15,14 +15,14 @@ for (const [w, h, t] of SIZES) {
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push('pageerror: ' + e.message));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|itunes|net::ERR/i.test(m.text())) errs.push(m.text()); });
-  const shot = async (n) => SHOTS && pg.screenshot({ path: `${SHOTS}/${t}_${n}.png` });
+  const shot = async (n) => { if (!SHOTS) return; const t0 = Date.now(); await pg.screenshot({ path: `${SHOTS}/${t}_${n}.png`, timeout: 120000, animations: 'disabled' }); const d = Date.now() - t0; if (d > 4000) console.log(`  slow shot ${n}: ${d}ms`); };
   const ov = async (tag) => {
     const o = await pg.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth,
-      ...[...document.querySelectorAll('.pg.on, .lab.open, .lab.open .pn.on')].map(e => e.scrollWidth - e.clientWidth)));
+      ...[...document.querySelectorAll('.pg.on, .lab.open, .lab.open .pn.on, .arc.on .arc-home, .arc.on .arc-in')].map(e => e.scrollWidth - e.clientWidth)));
     if (o > 0) fail(`${t} ${tag} overflow ${o}px`);
   };
   console.log(`[${w}x${h}]`);
-  await pg.goto(BASE); await pg.waitForTimeout(2600); await shot('home'); await ov('home');
+  await pg.goto(BASE, { timeout: 90000 }); await pg.waitForTimeout(3600); await shot('home'); await ov('home');
   if (!(await pg.evaluate(() => !!window.KKWorld))) fail('KKWorld missing');
   // drag the planet
   await pg.mouse.move(w / 2, h * 0.8); await pg.mouse.down(); await pg.mouse.move(w / 2 - 200, h * 0.8, { steps: 8 }); await pg.mouse.up();
@@ -42,15 +42,10 @@ for (const [w, h, t] of SIZES) {
   // drawer tabs + games
   for (const tab of ['music', 'film', 'play', 'term']) {
     await pg.evaluate(t => KKLab.open(t), tab); await pg.waitForTimeout(900);
-    const on = await pg.evaluate(() => document.querySelector('#lab').classList.contains('open'));
+    const on = await pg.evaluate(t => t === 'play' ? KKArcade.isOpen() : document.querySelector('#lab').classList.contains('open'), tab);
     if (!on) fail(`drawer ${tab} not open`);
+    if (tab === 'play') { await shot('play_arcade'); await pg.evaluate(() => KKArcade.close()); await pg.waitForTimeout(700); continue; }
     await shot('lab_' + tab); await ov('lab ' + tab);
-    if (tab === 'play') {
-      for (const g of await pg.$$eval('[data-g]', els => els.map(e => e.dataset.g))) {
-        await pg.click(`[data-g="${g}"]`); await pg.waitForTimeout(500); await shot('game_' + g); await ov('game ' + g);
-        if (await pg.evaluate(g => document.querySelector(`.gm[data-m="${g}"]`)?.hidden, g)) fail(`game ${g} hidden`);
-      }
-    }
     if (tab === 'term') {
       await pg.fill('#tin', 'help'); await pg.press('#tin', 'Enter'); await pg.waitForTimeout(300);
       if (!(await pg.evaluate(() => document.querySelector('#tout').textContent.length > 20))) fail('terminal no output');
@@ -58,6 +53,22 @@ for (const [w, h, t] of SIZES) {
     }
   }
   await pg.evaluate(() => KKLab.close && KKLab.close());
+  // arcade + every game
+  await pg.evaluate(() => KKArcade.open()); await pg.waitForTimeout(900); await shot('arcade'); await ov('arcade');
+  if (!(await pg.evaluate(() => KKArcade.isOpen()))) fail('arcade did not open');
+  for (const g of await pg.evaluate(() => KKArcade.games().map(g => g.id))) {
+    await pg.click(`[data-game="${g}"]`); await pg.waitForTimeout(600); await shot('game_' + g + '_intro');
+    await pg.keyboard.press('Enter'); await pg.waitForTimeout(400);
+    if (g === 'epoch') { for (const k of 'TRAIN') await pg.keyboard.press(k); await pg.keyboard.press('Enter'); await pg.waitForTimeout(1400); }
+    else if (g === 'loss') { await pg.keyboard.press('3'); await pg.keyboard.press('Space'); await pg.waitForTimeout(1500); }
+    else { for (let i = 0; i < 4; i++) { await pg.keyboard.press('Space'); await pg.waitForTimeout(450); } }
+    await shot('game_' + g); await ov('game ' + g);
+    const o = await pg.evaluate(() => { const s = document.querySelector('.arc-stage').getBoundingClientRect(); return s.bottom <= innerHeight + 1 && s.height > 150 });
+    if (!o) fail(`${t} game ${g} stage off-screen or too small`);
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+  }
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(800);
+  if (await pg.evaluate(() => KKArcade.isOpen())) fail('arcade did not close on Esc');
   if (errs.length) fail(`${t} console errors: ${errs.join(' | ')}`);
   await ctx.close();
 }
