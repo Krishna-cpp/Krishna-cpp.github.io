@@ -1,5 +1,5 @@
-import {LineBasicMaterial,TubeGeometry,CatmullRomCurve3,LineLoop,AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer} from 'three';
-const THREE={LineBasicMaterial,TubeGeometry,CatmullRomCurve3,LineLoop,AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer};
+import {WebGLCubeRenderTarget,CubeCamera,LinearMipmapLinearFilter,LinearFilter,Sphere,LineBasicMaterial,TubeGeometry,CatmullRomCurve3,LineLoop,AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer} from 'three';
+const THREE={WebGLCubeRenderTarget,CubeCamera,LinearMipmapLinearFilter,LinearFilter,Sphere,LineBasicMaterial,TubeGeometry,CatmullRomCurve3,LineLoop,AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer};
 
 const NOISE = `
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
@@ -30,6 +30,66 @@ float fbm4(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*snoise(p);p=p*2.03+
 float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 `;
 
+// The surface is expensive (~20 noise calls per pixel), so it is rendered ONCE into cube maps at load:
+//   mode 0 -> surface colour (rgb, scaled by .8) + city-light mask (a); mode 1 -> cloud field (r).
+// Each frame then only samples those and applies lighting (PLANET_FS_FAST).
+const BAKE_VS = `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+const BAKE_FS = `
+precision highp float;
+uniform float uMode; varying vec3 vP;
+${NOISE}
+void main(){
+  vec3 p = normalize(vP);
+  vec3 w = vec3(snoise(p*1.3+7.1), snoise(p*1.3+13.7), snoise(p*1.3+3.3));
+  if(uMode>.5){ float cl = fbm4(p*2.5 + w*.55); gl_FragColor = vec4(clamp(cl*.5+.5,0.,1.),0.,0.,1.); return; }
+  float h = fbm(p*1.55 + w*.5);
+  float sea = 0.10; float lat = p.y;
+  float d = clamp((sea-h)*2.3,0.,1.); float dq = floor(d*5.)/5.;
+  vec3 shallow = vec3(.16,.82,.86), mid = vec3(.09,.46,.92), deep = vec3(.04,.15,.62);
+  vec3 ocean = mix(shallow, mid, smoothstep(.0,.45,dq)); ocean = mix(ocean, deep, smoothstep(.4,.95,dq));
+  float strokes = snoise(vec3(p.x*26., p.y*5., p.z*26.)+w*3.);
+  ocean *= .90 + .14*strokes + .06*(snoise(p*8.)*.5+.5);
+  float e = clamp((h-sea)*2.1,0.,1.); float eq = floor(e*5.)/5.;
+  vec3 sand=vec3(.96,.92,.55), lime=vec3(.66,.92,.20), green=vec3(.20,.62,.17), dark=vec3(.09,.38,.17), bone=vec3(.93,.90,.80);
+  vec3 land = mix(sand, lime, smoothstep(.0,.05,eq)); land = mix(land, green, smoothstep(.15,.4,eq));
+  land = mix(land, dark, smoothstep(.45,.65,eq)); land = mix(land, bone, smoothstep(.72,.9,eq));
+  land *= .88 + .20*(snoise(p*12.+w)*.5+.5) + .07*strokes;
+  float isLand = smoothstep(sea-.004, sea+.004, h);
+  vec3 col = mix(ocean, land, isLand);
+  float iceM = smoothstep(.77,.83, abs(lat) + .06*snoise(p*5.) + .03*snoise(p*17.));
+  col = mix(col, vec3(.95,.97,1.), iceM);
+  float coast = 1. - smoothstep(.0,.016, abs(h-sea)); col *= 1. - .78*coast*(1.-iceM*.6);
+  float coast2 = 1. - smoothstep(.0,.006, abs(h-sea-.075)); col *= 1. - .22*coast2*isLand;
+  float cityN = snoise(p*58.)*.5+.5;
+  float city = smoothstep(.76,.84,cityN) * smoothstep(.02,.14,e) * (1.-smoothstep(.55,.75,e)) * (1.-iceM);
+  city *= .5 + .5*(snoise(p*6.+3.)*.5+.5);
+  gl_FragColor = vec4(clamp(col*.8,0.,1.), clamp(city,0.,1.));
+}`;
+const PLANET_FS_FAST = `
+precision highp float;
+uniform float uTime; uniform vec3 uLight; uniform samplerCube uSurf; uniform samplerCube uCloud; uniform float uCloudRot;
+varying vec3 vP; varying vec3 vN; varying vec3 vW;
+float hash12(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+void main(){
+  vec3 p = normalize(vP); vec3 N = normalize(vN); vec3 L = normalize(uLight); vec3 V = normalize(cameraPosition - vW);
+  float ndl = dot(N,L);
+  vec4 sf = textureCube(uSurf, p);
+  vec3 col = sf.rgb/.8;
+  float c = cos(uCloudRot), s = sin(uCloudRot);
+  float cl = textureCube(uCloud, vec3(c*p.x - s*p.z, p.y, s*p.x + c*p.z)).r*2.-1.;
+  float cm = smoothstep(.34,.40,cl), cm2 = smoothstep(.47,.51,cl);
+  col = mix(col, mix(vec3(.80,.88,1.), vec3(1.), cm2), cm*.80);
+  float q = clamp(ndl*.5+.5, 0., 1.);
+  float lit = smoothstep(.47,.50,q)*.50 + smoothstep(.58,.61,q)*.30 + smoothstep(.72,.75,q)*.20;
+  col = mix(col*vec3(.26,.34,.68), col*1.06, lit);
+  float night = 1. - smoothstep(-.05,.22,ndl);
+  col += vec3(1.,.78,.36)*sf.a*night*(1.-cm*.8)*1.5;
+  float fres = pow(1.-clamp(dot(N,V),0.,1.), 3.);
+  vec3 rimCol = mix(vec3(.2,.8,1.), vec3(.78,1.,.24), clamp(.5+.5*p.y,0.,1.));
+  col += rimCol*fres*(.25+.75*clamp(ndl+.5,0.,1.))*.5;
+  col += (hash12(gl_FragCoord.xy + fract(uTime)*61.) - .5) * .055;
+  gl_FragColor = vec4(col,1.);
+}`;
 const PLANET_VS = `
 varying vec3 vP; varying vec3 vN; varying vec3 vW;
 void main(){
@@ -184,7 +244,7 @@ const W = {
       this.pinLocal.push({lon,lat,dir:new THREE.Vector3(Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon))});
     }
     try{
-      this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+      this.renderer=new THREE.WebGLRenderer({canvas,antialias:(devicePixelRatio||1)<1.5,alpha:true,powerPreference:'high-performance'});
       this.webgl=true;
     }catch(e){ this.renderer=null; this.webgl=false; }
     if(this.webgl) this.buildGL(); else this.ctx2d=canvas.getContext('2d');
@@ -194,17 +254,36 @@ const W = {
     const hc=document.documentElement.classList;let covT=0;
     // pause when the tab is hidden, or ~0.8s after a full-screen page/arcade has covered the planet
     const loop=(t)=>{this._raf=requestAnimationFrame(loop); const cov=hc.contains('pages-open')||hc.contains('arc-open'); if(cov){covT=covT||t}else covT=0; if(document.hidden||(cov&&t-covT>800)){this.last=t;return;} const dt=Math.min(.05,(t-this.last)/1000);this.last=t;this.frame(dt);this.adapt(dt);};
-    // adaptive quality: if frames stay slow (<~40fps) for ~2s, step the pixel ratio down (2 -> 1.5 -> 1 -> .75)
+    // adaptive quality: if frames stay slow (<~45fps) for ~1s, step the pixel ratio down by .25 (1.5 -> 1.25 -> 1 -> .75 -> .6)
     let slow=0,fast=0;
-    this.adapt=(dt)=>{ if(!this.webgl||dt<=0)return; if(dt>1/40){slow+=dt;fast=0}else{fast+=dt;slow=Math.max(0,slow-dt*.5)}
-      if(slow>2&&this.dpr>.75){slow=0;this.dprCap=Math.max(.75,+(this.dpr-.5).toFixed(2));this.layout()} };
+    this.adapt=(dt)=>{ if(!this.webgl||dt<=0)return; if(dt>1/45){slow+=dt;fast=0}else{fast+=dt;slow=Math.max(0,slow-dt*.5)}
+      if(slow>1&&this.dpr>.6&&this.time>1.5){slow=0;this.dprCap=Math.max(.6,+(this.dpr-.25).toFixed(2));this.layout()} };
     this._raf=requestAnimationFrame(loop);
     return {webgl:this.webgl};
   },
 
+  bakePlanet(){
+    try{
+      const gl=this.renderer.getContext(), max=this.renderer.capabilities.maxCubemapSize||2048;
+      const big=Math.max(screen.width||innerWidth,screen.height||innerHeight)*Math.min(devicePixelRatio||1,2);
+      const size=Math.min(max, big>2600?1536:big>1500?1280:1024);
+      const opt={generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter};
+      const rtS=new THREE.WebGLCubeRenderTarget(size,opt), rtC=new THREE.WebGLCubeRenderTarget(Math.max(256,size>>1),opt);
+      const sc=new THREE.Scene(), m=new THREE.ShaderMaterial({vertexShader:BAKE_VS,fragmentShader:BAKE_FS,uniforms:{uMode:{value:0}},side:THREE.BackSide,depthTest:false,depthWrite:false});
+      const geo=new THREE.SphereGeometry(1,64,32); sc.add(new THREE.Mesh(geo,m));
+      const cam=new THREE.CubeCamera(.05,5,rtS); cam.update(this.renderer,sc);
+      m.uniforms.uMode.value=1; cam.renderTarget=rtC; cam.update(this.renderer,sc);
+      geo.dispose(); m.dispose();
+      if(gl.getError&&gl.getError()===gl.OUT_OF_MEMORY) throw new Error('oom');
+      this.bakedSize=size; return [rtS.texture,rtC.texture];
+    }catch(e){ return null; }
+  },
   buildGL(){
     const THREE_=THREE;
-    this.planetMat=new THREE.ShaderMaterial({vertexShader:PLANET_VS,fragmentShader:PLANET_FS,uniforms:{uTime:{value:0},uLight:{value:new THREE.Vector3(-.78,.50,.38)}}});
+    const baked=this.bakePlanet();
+    this.planetMat=baked
+      ? new THREE.ShaderMaterial({vertexShader:PLANET_VS,fragmentShader:PLANET_FS_FAST,uniforms:{uTime:{value:0},uLight:{value:new THREE.Vector3(-.78,.50,.38)},uSurf:{value:baked[0]},uCloud:{value:baked[1]},uCloudRot:{value:0}}})
+      : new THREE.ShaderMaterial({vertexShader:PLANET_VS,fragmentShader:PLANET_FS,uniforms:{uTime:{value:0},uLight:{value:new THREE.Vector3(-.78,.50,.38)}}});
     this.planet=new THREE.Mesh(new THREE.SphereGeometry(1,160,112),this.planetMat);
     this.spin.add(this.planet);
     const atmo=new THREE.Mesh(new THREE.SphereGeometry(1.07,96,64),new THREE.ShaderMaterial({vertexShader:ATMO_VS,fragmentShader:ATMO_FS,uniforms:{uCol:{value:new THREE.Color(.45,.95,.85)}},side:THREE.BackSide,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
@@ -309,6 +388,7 @@ const W = {
 
     this.raycaster=new THREE.Raycaster();
     this.hitTargets=[this.planet,...this.pinObjs.map(p=>p.hit),rhit,shit];
+    this.pickTargets=this.hitTargets.slice(1);
   },
 
   layout(){
@@ -317,7 +397,7 @@ const W = {
     this.vw=vw;this.vh=vh;
     const portrait=vh>vw*1.05;
     this.mobile=vw<760;
-    const dpr=Math.min(devicePixelRatio||1,this.mobile?1.5:2,this.dprCap||9); this.dpr=dpr;
+    const dpr=Math.min(devicePixelRatio||1,1.5,this.dprCap||9); // >1.5 is invisible on this art style but costs up to 78% more pixels this.dpr=dpr;
     let rpx,crownY;
     if(portrait){ rpx=vw*.95; crownY=vh*.57; }
     else { rpx=Math.min(vw*.62,vh*1.15); crownY=vh*.55; }
@@ -369,8 +449,8 @@ const W = {
         d.lastX=e.clientX; d.lastT=now;
         this.rx=Math.max(-.2,Math.min(.2,d.rx0+(e.clientY-d.sy)*.45/this.rpx));
       } else if(this.webgl){
-        const h=this.pick(e.clientX,e.clientY);
-        c.style.cursor=h?'pointer':'grab';
+        // hover cursor: at most one pick per frame, and only for real mice
+        if(e.pointerType==='mouse'){ this._hov=[e.clientX,e.clientY]; if(!this._hovRaf) this._hovRaf=requestAnimationFrame(()=>{ this._hovRaf=0; const h=this.pick(this._hov[0],this._hov[1]); const cu=h?'pointer':'grab'; if(c.style.cursor!==cu) c.style.cursor=cu; }); }
       }
     });
     const up=e=>{
@@ -401,11 +481,14 @@ const W = {
     if(!this.webgl||!this.raycaster) return null;
     const r=this.canvas.getBoundingClientRect();
     this.raycaster.setFromCamera(new THREE.Vector2(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1),this.camera);
-    const hits=this.raycaster.intersectObjects(this.hitTargets,false);
+    const hits=this.raycaster.intersectObjects(this.pickTargets,false);
     if(!hits.length) return null;
-    const first=hits[0].object;
-    if(first===this.planet) return null;
-    return first.userData;
+    // something on the far side of the planet is hidden by it
+    this.planet.getWorldPosition(this._pc||(this._pc=new THREE.Vector3())); this.planet.getWorldScale(this._ps||(this._ps=new THREE.Vector3()));
+    const sph=this._sph||(this._sph=new THREE.Sphere()); sph.set(this._pc,this._ps.x);
+    const hp=this.raycaster.ray.intersectSphere(sph,this._hp||(this._hp=new THREE.Vector3()));
+    if(hp&&hp.distanceTo(this.raycaster.ray.origin)<hits[0].distance-1e-4) return null;
+    return hits[0].object.userData;
   },
 
   rotateTo(i){
@@ -461,7 +544,7 @@ const W = {
     if(!this.webgl){ draw2d(this); return; }
 
     // uniforms & pins
-    this.planetMat.uniforms.uTime.value=T; this.starMat.uniforms.uTime.value=T; for(const m of this.arcMats){ m.uniforms.uTime.value=T; m.uniforms.uMove.value=this.reduced?0:1; }
+    this.planetMat.uniforms.uTime.value=T; if(this.planetMat.uniforms.uCloudRot) this.planetMat.uniforms.uCloudRot.value=T*.006; this.starMat.uniforms.uTime.value=T; for(const m of this.arcMats){ m.uniforms.uTime.value=T; m.uniforms.uMove.value=this.reduced?0:1; }
     for(let i=0;i<10;i++){
       const po=this.pinObjs[i]; const n=this.pinLocal[i].dir.clone().applyQuaternion(this.spin.quaternion);
       const f=Math.max(0,Math.min(1,(n.dot(Tv)-.8)/.2));

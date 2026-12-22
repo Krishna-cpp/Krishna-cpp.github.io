@@ -106,3 +106,11 @@
 - **Off by default** (no surprise noise for recruiters in an office). Speaker toggle beside Menu (lime when on, `aria-pressed`), `sound [on|off]` in the terminal, and a palette entry. Choice remembered on this device; audio context suspends when the tab is hidden.
 - Sounds: soft tick on hover (mouse only, throttled), tap on click, whoosh in/out for pages, drawer and arcade, a pentatonic bell per planet pin as it rotates to the front, chime for toasts. In the arcade: hop, packet collect, crash, block place (perfect stacks rise in pitch with the combo), win arpeggio.
 - Toggle hides while a page or the arcade is open (they own that corner for Close). Smoke test checks it is off by default, visible, and flips.
+
+## Cycle 19 (2026-12-23): speed + real résumé
+**Speed** (measured in the software-GL test browser; real GPUs are far faster, ratios are what matter): desktop 1.5 → 13.1 fps, phone 11.8 → 26.5 fps.
+- The planet surface (≈20 noise calls per pixel per frame) is now baked once at load into two cube maps (surface + city lights, cloud field); each frame only samples them and lights them. Clouds drift by rotating the cloud lookup. Looks the same; falls back to the live shader if baking fails.
+- Pixel ratio capped at 1.5 (was 2), no MSAA on high-density screens, and the adaptive quality steps down after 1s under 45fps (was 2s under 40) in finer .25 steps down to .6.
+- Hover picking no longer raycasts the 36k-triangle planet on every mouse move: small targets + an exact ray/sphere occlusion test, at most once per frame.
+- Removed `backdrop-filter` blur from the chip, hint and drawer button (they sit on the animating canvas, so the blur was recomputed every frame).
+**Résumé:** new `#resume` page with a preview, "Download PDF" and "Open in a new tab". Reachable from a lime "Résumé ↗" pill on the home screen (desktop), the menu, About, Contact, the terminal (`resume`) and the palette. The PDF is Krishna's own, with the phone number redacted (text removed, not covered) per the site's privacy rule; the generated print résumé is retired in favour of the real one.

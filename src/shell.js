@@ -30,13 +30,13 @@ if(!REDUCED)addEventListener("pointermove",e=>{const x=e.clientX/innerWidth-.5,y
 /* morph menu */
 const mm=$("#mm"),tg=$("#mmtg");
 function mset(o){mm.classList.toggle("open",o);tg.setAttribute("aria-expanded",o)}
-mm.style.setProperty("--mh",(54+5*58+30)+"px");
+mm.style.setProperty("--mh",(54+6*58+30)+"px");
 tg.onclick=()=>mset(!mm.classList.contains("open"));
 document.addEventListener("pointerdown",e=>{if(mm.classList.contains("open")&&!mm.contains(e.target))mset(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape")mset(false)});
 mm.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{
   e.preventDefault();mset(false);const g=a.dataset.go;
-  if(g==="works"||g==="about"||g==="contact")KKPages.open(g);else KKLab.open(g);
+  if(g==="works"||g==="about"||g==="contact"||g==="resume")KKPages.open(g);else KKLab.open(g);
 }));
 $("#palbtn").addEventListener("click",()=>mset(false));
 })();

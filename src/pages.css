@@ -184,3 +184,20 @@
  .ty .yr::after{left:-26px;top:14px}
 }
 @media(prefers-reduced-motion:reduce){.atl::before{transition:none;transform:none}.te .now{animation:none}}
+
+/* résumé page */
+.rh .ln>span{font-size:clamp(64px,13vw,220px)}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,64px);align-items:start;margin-top:clamp(16px,3vw,40px)}
+.ract{display:flex;flex-direction:column;align-items:flex-start;gap:14px;position:sticky;top:90px}
+.ract .abio{font-size:clamp(20px,2.2vw,30px);margin-bottom:8px}
+.pg .rbtn{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;padding:16px 22px;border-radius:14px;background:var(--lime);color:var(--ink);text-decoration:none;transition:transform .2s,background .2s}
+.pg .rbtn:hover{transform:translateY(-2px);background:var(--bone)}
+.pg .rbtn.ghost{background:none;color:var(--bone);border:1.5px solid var(--ln)}
+.pg .rbtn.ghost:hover{border-color:var(--lime);color:var(--lime);background:none}
+.ract .mono a{color:var(--lime)}
+.rpaper{display:block;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:rotate(1.2deg);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.rpaper:hover,.rpaper:focus-visible{transform:rotate(0) translateY(-4px);outline:none;box-shadow:0 0 0 3px var(--lime),0 30px 80px rgba(0,0,0,.55)}
+.rpaper img{display:block;width:100%;height:auto}
+.cmail .ccopy.cv{text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:860px){.rv{grid-template-columns:1fr}.ract{position:static}.rpaper{transform:none}}
+@media(prefers-reduced-motion:reduce){.rpaper{transition:none}}

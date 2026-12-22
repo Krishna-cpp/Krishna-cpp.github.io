@@ -38,7 +38,7 @@ for (const [w, h, t] of SIZES) {
   if ((await pg.getAttribute('#mmtg', 'aria-expanded')) !== 'true') fail('menu did not open');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(400);
   // pages
-  for (const p of ['works', 'about', 'contact']) {
+  for (const p of ['works', 'about', 'contact', 'resume']) {
     await pg.evaluate(p => KKPages.open(p), p); await pg.waitForTimeout(1800);
     if ((await pg.evaluate(() => KKPages.current())) !== p) fail(`page ${p} not open`);
     await shot(p); await ov(p);
@@ -85,10 +85,6 @@ for (const [w, h, t] of SIZES) {
   }
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(800);
   if (await pg.evaluate(() => KKArcade.isOpen())) fail('arcade did not close on Esc');
-  if (t === 'd') { // résumé must print on exactly one A4 page
-    await pg.emulateMedia({ media: 'print' }); const pdf = await pg.pdf({ format: 'A4', preferCSSPageSize: true }); await pg.emulateMedia({ media: 'screen' });
-    const n = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; if (n !== 1) fail(`résumé prints on ${n} pages`);
-  }
   if (errs.length) fail(`${t} console errors: ${errs.join(' | ')}`);
   await ctx.close();
 }

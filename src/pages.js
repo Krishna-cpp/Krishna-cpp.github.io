@@ -52,7 +52,7 @@ function about() {
   <h1 class="ah">${ln("About", 0)}${ln('<span class="o">me.</span>', 1)}</h1>
   <div class="ag">
    <p class="abio fd" style="--d:3">I’m a CS student in Bengaluru who writes small models <em>from scratch</em>, tests them against honest baselines, and publishes the parts that didn’t work too.</p>
-   <div class="afacts mono fd" style="--d:4"><div><span class="dm">Studying</span><b>B.Tech CSE, Honours AI &amp; ML</b>Christ University · class of 2028 · CGPA 9.27</div><div><span class="dm">Now</span><b>Intern at IGNIQ</b>The Canvas student portal</div><div><span class="dm">Open to</span><b>Internships</b>Data science · cloud / data engineering · software</div><button class="cvbtn" data-print>Résumé · print or save as PDF ↗</button></div>
+   <div class="afacts mono fd" style="--d:4"><div><span class="dm">Studying</span><b>B.Tech CSE, Honours AI &amp; ML</b>Christ University · class of 2028 · CGPA 9.27</div><div><span class="dm">Now</span><b>Intern at IGNIQ</b>The Canvas student portal</div><div><span class="dm">Open to</span><b>Internships</b>Data science · cloud / data engineering · software</div><a class="cvbtn" href="#resume">Résumé · view or download ↗</a></div>
    <div class="asec"><h3>Timeline <span class="mono">so far</span></h3><ol class="atl">${time.map(([y, ev]) => `<li class="ty${ev.some(e => e[4] === "next") ? " fut" : ""}"><span class="yr">${y}</span><ul>${ev.map(([k, t, d, pj, tag]) => (() => { const body = `<span class="mono">${k === "hack" ? "hackathon" : k}${tag === "now" ? ' <b class="now">now</b>' : ""}</span><h4>${esc(t)}</h4><p>${esc(d)}</p>`; return `<li class="te k-${k}${pj != null ? " lnk" : ""}">${pj != null ? `<a href="#works/${pj + 1}" data-proj="${pj}">${body}</a>` : body}</li>` })()).join("")}</ul></li>`).join("")}</ol></div>
    <div class="asec"><h3>How I work <span class="mono">3</span></h3><div class="meth">
     <div class="fd" style="--d:5"><span class="mono">A</span><h4>Experiments, not demos</h4><p>Controlled studies, rolling-origin backtests, paired tests with corrections, and a baseline that is allowed to win. When a result isn’t significant, I say so in the README.</p></div>
@@ -62,10 +62,24 @@ function about() {
    <div class="asec"><h3>Record <span class="mono">work, school, wins</span></h3>${rec.map(r => `<div class="rrow"><span class="mono">${r[0]}</span><h4>${r[1]}${r[2] ? `<span>${esc(r[2])}</span>` : ""}</h4><p>${esc(r[3])}</p></div>`).join("")}</div>
   </div></div>`;
 }
+function resumePage() {
+  const pdf = "resume/Krishna-Kumar-Resume.pdf";
+  return `<div class="pgi">${bar("Résumé", "one page · PDF")}
+  <h1 class="rh">${ln("Résumé", 0)}<span class="sr"> of Krishna Kumar</span></h1>
+  <div class="rv">
+   <div class="ract fd" style="--d:3">
+    <p class="abio">One page: education, skills, the projects behind the numbers on this site, and experience.</p>
+    <a class="rbtn" href="${pdf}" download="Krishna-Kumar-Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+    <a class="rbtn ghost" href="${pdf}" target="_blank" rel="noopener">Open in a new tab <span aria-hidden="true">↗</span></a>
+    <p class="mono dm">Questions about anything on it? <a href="#contact">Get in touch</a>.</p>
+   </div>
+   <a class="rpaper fd" style="--d:4" href="${pdf}" target="_blank" rel="noopener"><picture><source srcset="resume/resume.webp" type="image/webp"><img src="resume/resume.jpg" width="1241" height="1754" alt="Krishna Kumar’s one-page résumé. Opens the PDF." loading="lazy" decoding="async"></picture></a>
+  </div></div>`;
+}
 function contact() {
   return `<div class="pgi">${bar("Contact", "say hi")}
   <a class="cbig" href="mailto:${EMAIL}">${ln("Let’s", 0)} ${ln('<span class="o">build.</span>', 1)}<span class="sr"> Email me</span></a>
-  <div class="cmail fd" style="--d:3"><a class="m" href="mailto:${EMAIL}">${EMAIL.split("@").map((x, i) => `<span class="nw">${i ? "@" : ""}${x}</span>`).join("")}</a><button class="ccopy" data-copy>Copy</button></div>
+  <div class="cmail fd" style="--d:3"><a class="m" href="mailto:${EMAIL}">${EMAIL.split("@").map((x, i) => `<span class="nw">${i ? "@" : ""}${x}</span>`).join("")}</a><button class="ccopy" data-copy>Copy</button><a class="ccopy cv" href="#resume">Résumé ↗</a></div>
   <div class="cgrid fd" style="--d:4"><a href="https://github.com/Krishna-cpp" target="_blank" rel="noopener"><span class="mono">Code</span><b>GitHub ↗</b></a><a href="https://www.linkedin.com/in/krishna-kumar-2aba79315" target="_blank" rel="noopener"><span class="mono">Network</span><b>LinkedIn ↗</b></a><div><span class="mono">Open to internships</span><b>Data science · cloud / data engineering · software</b></div></div>
   <form class="cform fd" style="--d:5" data-compose>
     <p class="mono">Or write it here: it opens in your email app</p>
@@ -79,7 +93,7 @@ function contact() {
 
 /* ---------- engine ---------- */
 const layers = {}; let cur = null, idx = 0, lastFocus = null, z = 1, busy = null;
-const TITLES = { works: "Works", about: "About", contact: "Contact" };
+const TITLES = { works: "Works", about: "About", contact: "Contact", resume: "Résumé" };
 function layer(name) {
   if (layers[name]) return layers[name];
   const el = document.createElement("section"); el.className = "pg" + (name === "contact" ? " ct" : ""); el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", TITLES[name]); el.dataset.name = name; el.tabIndex = -1;
@@ -90,6 +104,7 @@ function render(name) {
   if (name === "works") el.innerHTML = el._detail != null ? worksDetail(el._detail) : worksList();
   if (name === "about" && !el.firstChild) el.innerHTML = about();
   if (name === "contact" && !el.firstChild) el.innerHTML = contact();
+  if (name === "resume" && !el.firstChild) el.innerHTML = resumePage();
   el.scrollTop = 0;
   const c = el.querySelector("[data-count]"); if (c) countUp(c);
   const wl = el.querySelector(".wl"), bg = el.querySelector(".wbg");
@@ -158,7 +173,6 @@ function goProject(i) { open("works", { index: (i + P.length) % P.length }) }
 host.addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]")) return close();
-  if (t.closest("[data-print]")) return window.print();
   const tp = t.closest("[data-proj]"); if (tp) { e.preventDefault(); return window.KKPages.open("works", { index: +tp.dataset.proj }); }
   const row = t.closest(".wrow"); if (row) return goProject(+row.dataset.i);
   if (t.closest("[data-back]")) return open("works", { index: null });
@@ -190,7 +204,7 @@ addEventListener("keydown", e => {
 }, true);
 
 function fromLocation() {
-  const h = decodeURIComponent(location.hash.replace(/^#/, "")), m = /^(works|about|contact)(?:\/(\d+))?$/.exec(h);
+  const h = decodeURIComponent(location.hash.replace(/^#/, "")), m = /^(works|about|contact|resume)(?:\/(\d+))?$/.exec(h);
   if (!m) { if (cur) close(true); return }
   const i = m[2] ? +m[2] - 1 : null;
   if (cur === m[1] && (m[1] !== "works" || layers.works._detail === (i != null && i >= 0 && i < P.length ? i : null))) return;

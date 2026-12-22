@@ -9,3 +9,5 @@ PROMPT.md
 README_FIRST.md
 tests/dev/
 TODO_FOR_KRISHNA.md
+*.pdf
+!resume/*.pdf

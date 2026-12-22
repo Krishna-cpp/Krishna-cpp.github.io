@@ -8,7 +8,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .lab ::-webkit-scrollbar-track,.cmd ::-webkit-scrollbar-track,.arc ::-webkit-scrollbar-track{background:transparent}
 
 /* launcher pill (same glass as the project chip) */
-.labbtn{position:fixed;right:var(--pad);bottom:26px;z-index:96;display:flex;align-items:center;gap:10px;background:rgba(5,5,5,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);padding:6px 6px 6px 14px;max-width:calc(100vw - 2*var(--pad));border:1px solid rgba(var(--fgrgb),.22);border-radius:14px;transition:border-color .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.labbtn{position:fixed;right:var(--pad);bottom:26px;z-index:96;display:flex;align-items:center;gap:10px;background:rgba(8,8,10,.88);color:var(--fg);padding:6px 6px 6px 14px;max-width:calc(100vw - 2*var(--pad));border:1px solid rgba(var(--fgrgb),.22);border-radius:14px;transition:border-color .2s,transform .3s cubic-bezier(.2,.8,.2,1)}
 .labbtn:hover{border-color:var(--lime);transform:translateY(-2px)}
 .labbtn #labnow{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .labbtn .ar2{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--lime);color:#050505;font-size:15px;transition:transform .3s}

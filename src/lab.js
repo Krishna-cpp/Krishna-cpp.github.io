@@ -82,7 +82,7 @@ const A=[
  ["Next song","music",()=>setTrack(cur<0?0:cur+1,true)],
  ["Open music","drawer",()=>labOpen("music")],["Open films (Letterboxd)","drawer",()=>labOpen("film")],
  ["Open terminal","drawer",()=>labOpen("term")],["Open the arcade","game",()=>{labClose();KKArcade.open()}],...KKArcade.games().map(g=>["Play "+g.n,"game",()=>{labClose();KKArcade.open(g.id)}]),
- ["Résumé: print or save as PDF","page",()=>print()],["Sound: on / off","setting",()=>window.KKSfx&&KKSfx.toggle()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
+ ["Résumé (PDF)","page",()=>KKPages.open("resume")],["Sound: on / off","setting",()=>window.KKSfx&&KKSfx.toggle()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
  ["GitHub","link",()=>open("https://github.com/Krishna-cpp","_blank")],["LinkedIn","link",()=>open("https://www.linkedin.com/in/krishna-kumar-2aba79315","_blank")]
 ];
 function cdraw(){
@@ -129,7 +129,7 @@ const CM={
  sound(a){const w=(a||"").trim();if(window.KKSfx){if(w==="on"||w==="off")KKSfx.set(w==="on");else if(!w)KKSfx.toggle();tp("sound "+(KKSfx.on()?"on: synthesised in your browser, no files":"off"),"d")}},
  matrix(){tp("Wake up, Krishna…","c");rainStart()},
  neofetch(){["krishna@bengaluru","-----------------","Degree    B.Tech CSE (AI & ML Hons), Christ Univ","CGPA      9.27","Now       intern @ IGNIQ","Builds    small models, tested against honest baselines","Fave film Marty Supreme"].forEach((l,i)=>tp(l,i<2?"c":""))},
- resume(){tp("opening the print dialog: save as PDF for a one-page résumé…","d");setTimeout(()=>print(),300)},
+ resume(){tp("opening the résumé: view it or download the PDF","d");setTimeout(()=>{KKLab.close();KKPages.open("resume")},250)},
  clear(){TO.innerHTML=""},
  sudo(a){tp(a==="hire krishna"?"[sudo] permission granted. Generating offer letter… (please email me first.)":"krishna is not in the sudoers file. This incident will be reported.","c")}
 };
