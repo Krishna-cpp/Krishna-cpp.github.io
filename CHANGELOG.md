@@ -22,3 +22,8 @@
 - Canonical URL, og:url/description/image (+ size and alt), Twitter large-image card.
 - `favicon.svg` (lime K tile), `apple-touch-icon.png`, `og-image.png` (1200x630, rendered from the real home scene with `npm run og`).
 - `robots.txt`, `sitemap.xml`, a styled `404.html` ("drifted out of orbit").
+
+## Cycle 3 (2026-12-22): the character comes alive
+- New `src/char.js`: breathing, random blinks, pupils + head follow the pointer, leans against the planet's spin (`KKWorld.vy`), falls asleep after 30s idle (eyes shut, head tilts, lime z's), hops twice when you come back from winning an arcade game.
+- Click / Enter on the character: he hops and gives a tip in a speech bubble (palette shortcut, arcade, terminal, contact). Greets on load.
+- SVG: eyes, lids, brows split into groups so they animate independently. Loop pauses when covered/hidden; reduced motion keeps him still.
