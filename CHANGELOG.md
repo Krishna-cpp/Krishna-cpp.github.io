@@ -32,3 +32,10 @@
 - three.js now imported by name, so esbuild tree-shakes it: scene bundle 782 KB → 588 KB minified; whole site 255 KB → 202 KB gzipped.
 - Adaptive quality: if the planet stays under ~40fps for ~2s, the pixel ratio steps down (2 → 1.5 → 1 → 0.75). Verified in a software-GL browser.
 - (Already present and checked: DPR cap, tab-hidden pause, 2D canvas fallback without WebGL. Added in cycle 1: pause while covered.)
+
+## Cycle 5 (2026-12-22): music player
+- Album art from the same iTunes lookup (no extra request), shown as a rounded cover that tilts while playing.
+- Seek bar is now a real slider: drag to scrub, arrow keys ±3s, live `0:12 / 0:30` readout, aria values.
+- Shuffle is an on/off mode (affects next + auto-advance), with a toast.
+- Media Session API: title/artist/artwork on the lock screen + hardware media keys.
+- Remembers the last track (shown, never auto-played). Clearer "no preview, skipping" message.

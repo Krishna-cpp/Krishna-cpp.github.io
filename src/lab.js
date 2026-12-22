@@ -2,7 +2,8 @@
 const P=window.KK_PROJECTS;
 /* ================= player ================= */
 const T=RAW.trim().split("\n").map(l=>{const i=l.lastIndexOf("|");return {t:l.slice(0,i),a:l.slice(i+1)}});
-const N=T.length,aud=new Audio();aud.preload="none";let cur=-1,playing=false;const cache={};
+const N=T.length,aud=new Audio();aud.preload="none";let cur=-1,playing=false,shuf=false;const cache={},art={};
+const LSK="kk.music.last";const fmt=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
 const clean=t=>t.replace(/\s*[-–]\s*(Sped Up|Acoustic|\d{4} Remaster.*|v2|Reprise).*/i,"").replace(/\s*\(.*?\)/g,"").replace(/\s*\/\s.*$/,"").trim();
 async function preview(i){
   const x=T[i],k=x.t+"|"+x.a;if(k in cache)return cache[k];
@@ -10,7 +11,7 @@ async function preview(i){
     const r=await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=5&term="+encodeURIComponent(x.a+" "+clean(x.t)));
     const j=await r.json(),fa=x.a.toLowerCase().split(/[ ,]/)[0];
     const nz=v=>v.toLowerCase().replace(/[^a-z0-9]/g,""),ct=nz(clean(x.t));const hit=j.results.find(o=>o.previewUrl&&(o.artistName||"").toLowerCase().includes(fa)&&ct.length>1&&(nz(o.trackName||"").includes(ct)||ct.includes(nz(o.trackName||""))))||null;
-    return cache[k]=hit?hit.previewUrl:null;
+    if(hit)art[k]=(hit.artworkUrl100||"").replace("100x100bb","300x300bb");return cache[k]=hit?hit.previewUrl:null;
   }catch(e){return cache[k]=undefined}
 }
 const msta=$("#msta");
@@ -19,23 +20,39 @@ function ui(){
   document.body.classList.toggle("playing",playing);
   $("#labnow").textContent=cur>=0?`${T[cur].t} — ${T[cur].a}`:"Off the clock";
   $$("#tl button").forEach(b=>b.classList.toggle("cur",+b.dataset.i===cur));
+  $("#mshuf").setAttribute("aria-pressed",shuf);
+  if("mediaSession" in navigator)navigator.mediaSession.playbackState=playing?"playing":"paused";
 }
+function nextIdx(d){return shuf?Math.floor(Math.random()*N):cur+d}
+function meta(){const x=T[cur],k=x.t+"|"+x.a,a=art[k];const im=$("#mart");if(im){if(a){im.style.backgroundImage=`url("${a}")`;im.classList.add("on")}else{im.style.backgroundImage="";im.classList.remove("on")}}
+  if("mediaSession" in navigator&&window.MediaMetadata)try{navigator.mediaSession.metadata=new MediaMetadata({title:x.t,artist:x.a,album:"Krishna's playlist",artwork:a?[{src:a,sizes:"300x300",type:"image/jpeg"}]:[]})}catch(e){}}
 async function setTrack(i,go){
-  cur=((i%N)+N)%N;const x=T[cur];$("#mti").textContent=x.t;$("#mar").textContent=x.a;$("#mfill").style.width="0";
+  cur=((i%N)+N)%N;const x=T[cur];try{localStorage.setItem(LSK,cur)}catch(e){}$("#mti").textContent=x.t;$("#mar").textContent=x.a;$("#mfill").style.width="0";
   aud.pause();playing=false;ui();msta.textContent="Finding a preview…";
   const u=await preview(cur);
   if(cur!==T.findIndex(y=>y===x)){return}
+  meta();
   if(u){aud.src=u;msta.textContent="30-second preview · streamed from Apple";if(go){try{await aud.play();playing=true}catch(e){msta.textContent="Press play to start (browser blocked autoplay)"}}}
-  else if(u===null){msta.textContent="No preview for this one. Open the full playlist on Spotify below.";if(go)setTimeout(()=>{if(cur===T.indexOf(x))setTrack(cur+1,true)},1400)}
+  else if(u===null){msta.textContent="No preview for this one, skipping. The full playlist is on Spotify below.";if(go)setTimeout(()=>{if(cur===T.indexOf(x))setTrack(nextIdx(1),true)},1400)}
   else{msta.textContent="Audio can’t load in this view. Open it on Spotify, or use the Spotify player below.";}
   ui();
 }
-aud.addEventListener("timeupdate",()=>{if(aud.duration)$("#mfill").style.width=(aud.currentTime/aud.duration*100)+"%"});
-aud.addEventListener("ended",()=>setTrack(cur+1,true));
+aud.addEventListener("timeupdate",()=>{if(aud.duration&&!drag){const f=aud.currentTime/aud.duration;$("#mfill").style.width=(f*100)+"%";$("#mbar").setAttribute("aria-valuenow",Math.round(f*100));$("#mtime").textContent=fmt(aud.currentTime)+" / "+fmt(aud.duration)}});
+aud.addEventListener("ended",()=>setTrack(nextIdx(1),true));
 aud.addEventListener("pause",()=>{playing=false;ui()});aud.addEventListener("play",()=>{playing=true;ui()});
-$("#mpp").onclick=()=>{if(cur<0)return setTrack(Math.floor(Math.random()*N),true);if(!aud.src)return setTrack(cur,true);aud.paused?aud.play().catch(()=>{}):aud.pause()};
-$("#mnext").onclick=()=>setTrack(cur+1,true);$("#mprev").onclick=()=>setTrack(cur-1,true);$("#mshuf").onclick=()=>setTrack(Math.floor(Math.random()*N),true);
-$("#mbar").onclick=e=>{if(aud.duration){const r=e.currentTarget.getBoundingClientRect();aud.currentTime=(e.clientX-r.left)/r.width*aud.duration}};
+$("#mpp").onclick=()=>{if(cur<0)return setTrack(Math.floor(Math.random()*N),true);if(!aud.src&&cur>=0)return setTrack(cur,true);if(!aud.src)return setTrack(cur,true);aud.paused?aud.play().catch(()=>{}):aud.pause()};
+$("#mnext").onclick=()=>setTrack(nextIdx(1),true);$("#mprev").onclick=()=>setTrack(cur-1,true);$("#mshuf").onclick=()=>{shuf=!shuf;ui();toast(shuf?"Shuffle on":"Shuffle off")};
+// seek bar: drag with pointer, or arrow keys (it's a slider)
+let drag=false;const bar=$("#mbar");
+const seekTo=cx=>{if(!aud.duration)return;const r=bar.getBoundingClientRect(),f=Math.max(0,Math.min(1,(cx-r.left)/r.width));$("#mfill").style.width=f*100+"%";return f};
+bar.addEventListener("pointerdown",e=>{if(!aud.duration)return;drag=true;bar.setPointerCapture(e.pointerId);seekTo(e.clientX)});
+bar.addEventListener("pointermove",e=>{if(drag)seekTo(e.clientX)});
+bar.addEventListener("pointerup",e=>{if(!drag)return;drag=false;const f=seekTo(e.clientX);if(f!=null)aud.currentTime=f*aud.duration});
+bar.addEventListener("keydown",e=>{if(!aud.duration)return;const d={ArrowLeft:-3,ArrowRight:3,Home:-99,End:99}[e.key];if(d!=null){aud.currentTime=Math.max(0,Math.min(aud.duration-.1,aud.currentTime+d));e.preventDefault()}});
+if("mediaSession" in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+  h("play",()=>aud.play().catch(()=>{}));h("pause",()=>aud.pause());h("nexttrack",()=>setTrack(nextIdx(1),true));h("previoustrack",()=>setTrack(cur-1,true));}
+// remember the last track (shown, not auto-played)
+try{const l=+localStorage.getItem(LSK);if(localStorage.getItem(LSK)!=null&&l>=0&&l<N){cur=l;$("#mti").textContent=T[l].t;$("#mar").textContent=T[l].a+" · last played";}}catch(e){}
 function renderList(q){
   q=(q||"").toLowerCase();
   $("#tl").innerHTML=T.map((x,i)=>({x,i})).filter(o=>!q||(o.x.t+" "+o.x.a).toLowerCase().includes(q)).map(o=>`<button data-i="${o.i}"><span class="n">${String(o.i+1).padStart(3,"0")}</span><span class="t">${esc(o.x.t)}</span><span class="a">${esc(o.x.a)}</span></button>`).join("")||`<p class="mono dim" style="padding:12px">No match.</p>`;

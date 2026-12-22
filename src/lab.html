@@ -2,9 +2,9 @@
 <aside class="lab" id="lab" role="dialog" aria-label="Off the clock: music, film, play">
   <div class="hd mono" role="tablist"><button role="tab" aria-selected="true" data-t="music">Music</button><button role="tab" aria-selected="false" data-t="film">Film</button><button role="tab" aria-selected="false" data-t="play">Play</button><button role="tab" aria-selected="false" data-t="term">Term</button><button class="x" id="labx" aria-label="Close">×</button></div>
   <div class="pn mp on" data-p="music">
-    <div class="ti2" id="mti">Pick a song</div><div class="ar mono" id="mar">my playlist · tap play</div>
-    <div class="bar2" id="mbar" role="progressbar" aria-label="Preview progress"><i id="mfill"></i></div>
-    <div class="ctl2"><button class="btn2" id="mprev" aria-label="Previous">‹</button><button class="btn2 big" id="mpp">▶ Play</button><button class="btn2" id="mnext" aria-label="Next">›</button><button class="btn2" id="mshuf" aria-label="Shuffle">⤮</button></div>
+    <div class="mhd"><div class="mart" id="mart" aria-hidden="true"><span class="eqs"><i></i><i></i><i></i></span></div><div class="mtx"><div class="ti2" id="mti">Pick a song</div><div class="ar mono" id="mar">my playlist · tap play</div></div></div>
+    <div class="bar2" id="mbar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="mfill"></i></div><div class="mtime mono" id="mtime">0:00 / 0:30</div>
+    <div class="ctl2"><button class="btn2" id="mprev" aria-label="Previous">‹</button><button class="btn2 big" id="mpp">▶ Play</button><button class="btn2" id="mnext" aria-label="Next">›</button><button class="btn2" id="mshuf" aria-label="Shuffle" aria-pressed="false">⤮</button></div>
     <div class="sta mono" id="msta">30-second previews, streamed from Apple. Full tracks on Spotify.</div>
     <input type="search" id="msearch" placeholder="Search my playlist…" aria-label="Search playlist">
     <div class="tl" id="tl"></div>
