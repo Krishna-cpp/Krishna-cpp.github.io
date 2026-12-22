@@ -23,7 +23,8 @@ const LINES = [
   "The satellite plays music. The asteroid opens the arcade.",
   "Open Works for all ten projects.",
   "There's a terminal in Off the clock. Type help.",
-  "I'm looking for an internship. Contact is in the menu."
+  "I'm looking for an internship. Contact is in the menu.",
+  "Psst: hold Shift while you drag the planet."
 ];
 let li = 0, bubT = 0;
 function say(t, ms = 3200) { bub.textContent = t; bub.classList.add("on"); clearTimeout(bubT); bubT = setTimeout(() => bub.classList.remove("on"), ms) }

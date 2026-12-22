@@ -77,3 +77,7 @@
 - **Bug fixed:** a game's delayed result card (e.g. Loss Landscape's "Converged" after 0.5s) could pop up inside the *next* game if you switched quickly, and its button then crashed. Each game now gets its own API handle; calls from a closed game are dropped. Found by a reduced-motion run (where Loss converges instantly).
 - Reduced motion verified: preloader skips, no cursor ring, games still playable, no errors.
 - CI now also runs the axe audit and fails on serious/critical issues.
+
+## Cycle 13 (2026-12-22): easter eggs
+- Shift + drag spins the planet at 4× ("hyperspeed"); the character drops it as a tip.
+- `matrix` / Konami rain is now lime on #050505 (was crimson), matching the palette.

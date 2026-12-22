@@ -340,7 +340,7 @@ const W = {
         d.moved=Math.max(d.moved,Math.hypot(e.clientX-d.sx,e.clientY-d.sy));
         const k=1.15/this.rpx;
         const now=performance.now(), dt=Math.max(1,now-d.lastT);
-        const dry=(e.clientX-d.lastX)*k;
+        const dry=(e.clientX-d.lastX)*k*(e.shiftKey?4:1); // easter egg: Shift+drag = hyperspeed
         this.ry+=dry; this.vy=this.vy*.6+(dry/(dt/1000))*.4;
         d.lastX=e.clientX; d.lastT=now;
         this.rx=Math.max(-.2,Math.min(.2,d.rx0+(e.clientY-d.sy)*.45/this.rpx));

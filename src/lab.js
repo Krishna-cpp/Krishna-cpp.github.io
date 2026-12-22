@@ -152,8 +152,8 @@ function rainStart(){
   if(rainOn||REDUCED)return;rainOn=true;const c=document.createElement("canvas");c.className="rain";document.body.appendChild(c);
   const x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=Math.floor(c.width/16),y=Array(cols).fill(0).map(()=>Math.random()*-40),ch="01ΔΣ∇λμσ∂";
   const t0=performance.now();
-  (function f(t){x.fillStyle="rgba(11,11,12,.12)";x.fillRect(0,0,c.width,c.height);x.font="14px JBM, monospace";
-    for(let i=0;i<cols;i++){x.fillStyle=Math.random()<.04?"#fff":"#e5233b";x.fillText(ch[Math.random()*ch.length|0],i*16,y[i]*16);if(y[i]*16>c.height&&Math.random()>.975)y[i]=0;y[i]++}
+  (function f(t){x.fillStyle="rgba(5,5,5,.12)";x.fillRect(0,0,c.width,c.height);x.font="14px JBM, monospace";
+    for(let i=0;i<cols;i++){x.fillStyle=Math.random()<.04?"#f1f0ea":"#c6ff3d";x.fillText(ch[Math.random()*ch.length|0],i*16,y[i]*16);if(y[i]*16>c.height&&Math.random()>.975)y[i]=0;y[i]++}
     if(t-t0<6500&&rainOn)requestAnimationFrame(f);else{c.style.transition="opacity .6s";c.style.opacity=0;setTimeout(()=>{c.remove();rainOn=false},650)}})(t0);
 }
 const KON=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let ki=0;
