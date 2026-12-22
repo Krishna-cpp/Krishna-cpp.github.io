@@ -95,3 +95,8 @@
 - Each project pin is linked to its two nearest neighbours by a lifted great-circle arc (thin lime tube, hidden behind the planet by depth), with a bright packet travelling along it, like the ten projects form a network. Packets stop under reduced motion.
 - The satellite's orbit is drawn as a faint bone ring, so the music satellite reads as being in orbit.
 - Tubes instead of GL lines: 1px lines vanished against the busy surface. Bundle +13KB (TubeGeometry/curves).
+
+## Cycle 17 (2026-12-23): About timeline
+- New "Timeline" section on About (2024 → 2026 → 2028), built from `KK_ABOUT.time` in data.js: school start, Solasta Minds (Apr–Jun 2026), the three 2026 hackathons, IGNIQ (marked "now"), and graduation (outlined as future). Hackathon/IGNIQ entries link to their project page. Horizontal track on desktop that draws in; vertical on phones.
+- Only dated facts are used. Repo creation dates were considered but rejected: most repos were published in Nov 2026, which would misdate the work. Missing dates are questions in TODO_FOR_KRISHNA.md.
+- Caught another global class clash (`.tl` was the playlist's 200px scroller); timeline uses `.atl`, and the smoke test now fails if any timeline entry is clipped.

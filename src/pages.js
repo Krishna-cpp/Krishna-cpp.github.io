@@ -47,12 +47,13 @@ function worksDetail(i) {
   <div class="dnav fd" style="--d:6" role="navigation" aria-label="Project navigation"><button data-go="${(i - 1 + P.length) % P.length}"><span class="mono dm">← ${pad((i - 1 + P.length) % P.length + 1)} Previous</span><b>${pv.ti}</b></button><button data-go="${(i + 1) % P.length}"><span class="mono dm">Next ${pad((i + 1) % P.length + 1)} →</span><b>${nx.ti}</b></button></div></div>`;
 }
 function about() {
-  const { stack, rec } = window.KK_ABOUT;
+  const { stack, rec, time } = window.KK_ABOUT;
   return `<div class="pgi">${bar("About", "Krishna Kumar")}
   <h1 class="ah">${ln("About", 0)}${ln('<span class="o">me.</span>', 1)}</h1>
   <div class="ag">
    <p class="abio fd" style="--d:3">I’m a CS student in Bengaluru who writes small models <em>from scratch</em>, tests them against honest baselines, and publishes the parts that didn’t work too.</p>
    <div class="afacts mono fd" style="--d:4"><div><span class="dm">Studying</span><b>B.Tech CSE, Honours AI &amp; ML</b>Christ University · class of 2028 · CGPA 9.27</div><div><span class="dm">Now</span><b>Intern at IGNIQ</b>The Canvas student portal</div><div><span class="dm">Open to</span><b>Internships</b>Data science · cloud / data engineering · software</div><button class="cvbtn" data-print>Résumé · print or save as PDF ↗</button></div>
+   <div class="asec"><h3>Timeline <span class="mono">so far</span></h3><ol class="atl">${time.map(([y, ev]) => `<li class="ty${ev.some(e => e[4] === "next") ? " fut" : ""}"><span class="yr">${y}</span><ul>${ev.map(([k, t, d, pj, tag]) => (() => { const body = `<span class="mono">${k === "hack" ? "hackathon" : k}${tag === "now" ? ' <b class="now">now</b>' : ""}</span><h4>${esc(t)}</h4><p>${esc(d)}</p>`; return `<li class="te k-${k}${pj != null ? " lnk" : ""}">${pj != null ? `<a href="#works/${pj + 1}" data-proj="${pj}">${body}</a>` : body}</li>` })()).join("")}</ul></li>`).join("")}</ol></div>
    <div class="asec"><h3>How I work <span class="mono">3</span></h3><div class="meth">
     <div class="fd" style="--d:5"><span class="mono">A</span><h4>Experiments, not demos</h4><p>Controlled studies, rolling-origin backtests, paired tests with corrections, and a baseline that is allowed to win. When a result isn’t significant, I say so in the README.</p></div>
     <div class="fd" style="--d:6"><span class="mono">B</span><h4>Systems that survive contact</h4><p>Infrastructure in code (CDK), relational schemas in 3NF, CI on every push, 115 tests across three repos, and privacy decisions made at the architecture level.</p></div>
@@ -158,6 +159,7 @@ host.addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]")) return close();
   if (t.closest("[data-print]")) return window.print();
+  const tp = t.closest("[data-proj]"); if (tp) { e.preventDefault(); return window.KKPages.open("works", { index: +tp.dataset.proj }); }
   const row = t.closest(".wrow"); if (row) return goProject(+row.dataset.i);
   if (t.closest("[data-back]")) return open("works", { index: null });
   const go = t.closest("[data-go]"); if (go) return goProject(+go.dataset.go);

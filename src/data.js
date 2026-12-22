@@ -50,6 +50,14 @@ window.KK_PROJECTS=[
 
 /* About page + printable résumé share this. Facts only; nothing here is invented. */
 window.KK_ABOUT={
+ // year-level timeline: only dated facts (README tags + record above). Months only where known.
+ time:[["2024", [["school", "Started B.Tech CSE (Honours AI & ML)", "Christ University, Bengaluru"]]],
+   ["2026", [["work", "Solasta Minds · web dev intern", "Apr – Jun · Next.js, Prisma, AWS"],
+             ["hack", "Devnovate Ideathon", "KaamSetu, voice-first job matching", 2],
+             ["hack", "IEEE GeoAI Hackathon", "CanopyWatch, India's tree cover", 3],
+             ["hack", "Code Red ’26", "MindMom AI prototype", 4],
+             ["work", "IGNIQ · intern", "The Canvas student portal", 5, "now"]]],
+   ["2028", [["school", "Graduating", "Class of 2028", null, "next"]]]],
  stack:[["Languages", ["Python", "C++", "Java", "TypeScript", "JavaScript", "Dart", "C"]], ["ML", ["PyTorch", "scikit-learn", "LightGBM", "statsmodels", "IBM Granite TTM", "MediaPipe"]], ["Data", ["MySQL", "PostgreSQL", "MongoDB", "DynamoDB", "3NF design, indexing, EXPLAIN"]], ["Web & cloud", ["Next.js", "React", "Angular", "Node", "FastAPI", "Prisma", "AWS (CDK, Lambda, RDS, S3)", "Flutter"]], ["Practice", ["pytest / Vitest", "GitHub Actions", "rolling-origin backtests", "Linux, POSIX sockets"]]],
  rec:[["2026 – now", "IGNIQ", "Intern", "The Canvas student portal: an offline multilingual document reader, and redesigns of the dashboard and weekly view."],
     ["Apr – Jun 2026", "Solasta Minds", "Web development intern", "Role-based Next.js / TypeScript frontend for a B2B wellness platform with 5 user roles, from a Figma design. Prisma over PostgreSQL on AWS RDS; S3 for media. Consultancy project with Christ University."],

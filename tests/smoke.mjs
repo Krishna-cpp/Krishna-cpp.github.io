@@ -36,6 +36,10 @@ for (const [w, h, t] of SIZES) {
     await pg.evaluate(p => KKPages.open(p), p); await pg.waitForTimeout(1800);
     if ((await pg.evaluate(() => KKPages.current())) !== p) fail(`page ${p} not open`);
     await shot(p); await ov(p);
+    if (p === 'about') { // nothing in the timeline may be clipped (a global .tl rule once capped it at 200px)
+      const cut = await pg.evaluate(() => [...document.querySelectorAll('.atl .te')].filter(e => { const r = e.getBoundingClientRect(), o = e.closest('.atl').getBoundingClientRect(); return r.bottom > o.bottom + 1 }).length);
+      if (cut) fail(`${t} ${cut} timeline entries clipped`);
+    }
   }
   await pg.evaluate(() => KKPages.open('works', { index: 2 })); await pg.waitForTimeout(1800); await shot('detail'); await ov('detail');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(900); await pg.keyboard.press('Escape'); await pg.waitForTimeout(900);
