@@ -90,3 +90,8 @@
 
 ## Cycle 15 (2026-12-22): contact composer
 - Contact page: pick a topic (Internship / A project / Just hi), add a name and message, and "Open in email" builds a `mailto:` with subject and body filled in. No backend, no form service, nothing stored; validation blocks empty messages. Single column under 600px.
+
+## Cycle 16 (2026-12-23): planet network
+- Each project pin is linked to its two nearest neighbours by a lifted great-circle arc (thin lime tube, hidden behind the planet by depth), with a bright packet travelling along it, like the ten projects form a network. Packets stop under reduced motion.
+- The satellite's orbit is drawn as a faint bone ring, so the music satellite reads as being in orbit.
+- Tubes instead of GL lines: 1px lines vanished against the busy surface. Bundle +13KB (TubeGeometry/curves).

@@ -1,5 +1,5 @@
-import {AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer} from 'three';
-const THREE={AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer};
+import {LineBasicMaterial,TubeGeometry,CatmullRomCurve3,LineLoop,AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer} from 'three';
+const THREE={LineBasicMaterial,TubeGeometry,CatmullRomCurve3,LineLoop,AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer};
 
 const NOISE = `
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
@@ -137,6 +137,11 @@ void main(){
 const STAR_FS = `precision highp float; varying vec3 vCol; varying float vA;
 void main(){ vec2 c=gl_PointCoord-.5; float d=length(c); if(d>.5) discard; float a=smoothstep(.5,.05,d); gl_FragColor=vec4(vCol, a*vA); }`;
 
+// network arcs between nearby pins: faint lime line + a packet pulse travelling along it
+const ARC_VS = `varying float vT; void main(){ vT=uv.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+const ARC_FS = `precision highp float; varying float vT; uniform float uTime; uniform float uOff; uniform float uMove;
+void main(){ float k=fract(vT*.5-uTime*.22+uOff); float pk=smoothstep(.0,.06,k)*(1.-smoothstep(.06,.16,k))*uMove;
+ float a=.5*smoothstep(0.,.12,vT)*smoothstep(1.,.88,vT)+pk; gl_FragColor=vec4(mix(vec3(.78,1.,.24),vec3(1.),pk*.5),a); }`;
 const STREAK_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const STREAK_FS = `precision highp float; varying vec2 vUv; uniform float uA; uniform vec3 uCol;
 void main(){ float a = pow(vUv.x,2.2) * smoothstep(0.,.5,vUv.y)*smoothstep(1.,.5,vUv.y); gl_FragColor=vec4(uCol, a*uA); }`;
@@ -227,6 +232,19 @@ const W = {
       this.pinObjs.push({g,base,pulse,glow,hit,ring});
     }
 
+    // network arcs: link each pin to its two nearest neighbours (deduped), as lifted great-circle arcs
+    this.arcMats=[]; const seen=new Set(), dirs=this.pinLocal.map(p=>p.dir);
+    dirs.forEach((a,i)=>{
+      dirs.map((b,j)=>[j,a.angleTo(b)]).filter(([j])=>j!==i).sort((x,y)=>x[1]-y[1]).slice(0,2).forEach(([j,ang])=>{
+        const key=Math.min(i,j)+'-'+Math.max(i,j); if(seen.has(key)||ang>1.6) return; seen.add(key);
+        const M=24,pts=[],axis=new THREE.Vector3().crossVectors(a,dirs[j]).normalize();
+        for(let m=0;m<=M;m++){ const t=m/M; pts.push(a.clone().applyAxisAngle(axis,ang*t).multiplyScalar(1.004+Math.sin(t*Math.PI)*ang*.08)); }
+        const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.0032,5,false);
+        const mat=new THREE.ShaderMaterial({vertexShader:ARC_VS,fragmentShader:ARC_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uOff:{value:seen.size*.137},uMove:{value:this.reduced?0:1}}});
+        this.arcMats.push(mat); this.spin.add(new THREE.Mesh(g,mat));
+      });
+    });
+
     // stars
     const N=1700,pos=new Float32Array(N*3),size=new Float32Array(N),ph=new Float32Array(N),col=new Float32Array(N*3);
     const r=mulberry(7);
@@ -272,6 +290,12 @@ const W = {
       const s=new THREE.Mesh(new THREE.PlaneGeometry(1,1),m); s.userData={k}; this.scene.add(s); this.rockStreaks.push(s);
     }
 
+    // satellite orbit path (same tilt as the satellite's orbit in frame())
+    { const M=160,P=new Float32Array(M*3); for(let m=0;m<M;m++){const a=m/M*Math.PI*2; P.set([Math.cos(a),0,Math.sin(a)],m*3)}
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3));
+      this.orbitLine=new THREE.LineLoop(g,new THREE.LineBasicMaterial({color:0xf1f0ea,transparent:true,opacity:.22,depthWrite:false}));
+      this.orbitLine.rotation.set(-.52,0,.18,'ZXY'); this.scene.add(this.orbitLine); }
+
     // satellite
     this.sat=new THREE.Group();
     const bodyM=new THREE.MeshStandardMaterial({color:0xece9e2,roughness:.5,metalness:.3});
@@ -315,7 +339,7 @@ const W = {
       // satellite size
       this.satS=(this.mobile?44:72)/rpx/5.6;
       this.sat.scale.setScalar(this.satS);
-      this.orbitR=1.26;
+      this.orbitR=1.26; this.orbitLine.scale.setScalar(this.orbitR);
     } else {
       canvas_resize2d(this);
     }
@@ -437,7 +461,7 @@ const W = {
     if(!this.webgl){ draw2d(this); return; }
 
     // uniforms & pins
-    this.planetMat.uniforms.uTime.value=T; this.starMat.uniforms.uTime.value=T;
+    this.planetMat.uniforms.uTime.value=T; this.starMat.uniforms.uTime.value=T; for(const m of this.arcMats){ m.uniforms.uTime.value=T; m.uniforms.uMove.value=this.reduced?0:1; }
     for(let i=0;i<10;i++){
       const po=this.pinObjs[i]; const n=this.pinLocal[i].dir.clone().applyQuaternion(this.spin.quaternion);
       const f=Math.max(0,Math.min(1,(n.dot(Tv)-.8)/.2));
@@ -468,7 +492,7 @@ const W = {
     const th=T*.45+.9;
     const op=new THREE.Vector3(Math.cos(th)*this.orbitR,0,Math.sin(th)*this.orbitR);
     op.applyAxisAngle(new THREE.Vector3(1,0,0),-.52).applyAxisAngle(new THREE.Vector3(0,0,1),.18);
-    this.sat.position.copy(op).add(this.planetGroup.position);
+    this.sat.position.copy(op).add(this.planetGroup.position); this.orbitLine.position.copy(this.planetGroup.position);
     this.sat.rotation.y=T*.6; this.sat.rotation.x=.4;
     this.satLight.material.opacity=.4+.6*(Math.sin(T*5)>.4?1:.1);
     // shooting streak
