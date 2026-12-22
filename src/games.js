@@ -204,16 +204,18 @@ function makeOrbit(api) {
       t += dt; speed = 1.2 + Math.min(1.7, t * .022 + score * .035);
       sat.a += speed * dt; sat.r += (lanes[sat.lane] - sat.r) * Math.min(1, dt * 16);
       const p = sp(); sat.trail.push({ x: p.x, y: p.y }); if (sat.trail.length > 26) sat.trail.shift();
-      for (const r of rocks) { r.a -= r.w * dt; r.rot += r.vr * dt; r.age += dt; const rx = ox + Math.cos(r.a) * lanes[r.lane], ry = oy + Math.sin(r.a) * lanes[r.lane]; if (Math.hypot(rx - p.x, ry - p.y) < r.s + R * .13) { crash(); return } }
+      const rw = .45 + Math.min(.4, t * .006);
+      for (const r of rocks) { r.a -= rw * dt; r.rot += r.vr * dt; r.age += dt; const rx = ox + Math.cos(r.a) * lanes[r.lane], ry = oy + Math.sin(r.a) * lanes[r.lane]; if (Math.hypot(rx - p.x, ry - p.y) < r.s + R * .13) { crash(); return } }
       rocks = rocks.filter(r => r.age < 9);
       for (const k of packs) { k.age += dt; const kx = ox + Math.cos(k.a) * lanes[k.lane], ky = oy + Math.sin(k.a) * lanes[k.lane]; if (!k.got && Math.hypot(kx - p.x, ky - p.y) < R * .26) { k.got = true; score++; hud(); api.burst(kx, ky, C.lime, 16, 150); haptic(12) } }
       packs = packs.filter(k => !k.got && k.age < 7);
       if ((spawnT -= dt) <= 0) {
         spawnT = Math.max(.42, 1.45 - t * .018) * rnd(.7, 1.3);
         let lane = Math.random() < .5 ? 0 : 1; const a = sat.a + Math.PI * rnd(.85, 1.25);
-        const clash = rocks.find(o => o.lane !== lane && ang(o.a, a) < .7); if (clash) lane = clash.lane;
+        // a rock on the other lane too close in angle would make an unpassable wall: join its lane instead
+        const gap = Math.max(.7, (speed + .45 + Math.min(.4, t * .006)) * .4), clash = rocks.find(o => o.lane !== lane && ang(o.a, a) < gap); if (clash) lane = clash.lane;
         const s = R * rnd(.12, .21), n = 7 + (Math.random() * 4 | 0);
-        rocks.push({ lane, a, w: rnd(.3, .75), s, rot: 0, vr: rnd(-2, 2), age: 0, v: Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.283) * s * rnd(.72, 1.12), Math.sin(i / n * 6.283) * s * rnd(.72, 1.12)]) });
+        rocks.push({ lane, a, s, rot: 0, vr: rnd(-2, 2), age: 0, v: Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.283) * s * rnd(.72, 1.12), Math.sin(i / n * 6.283) * s * rnd(.72, 1.12)]) });
       }
       if ((packT -= dt) <= 0 && packs.length < 3) { packT = rnd(.9, 1.7); const a = sat.a + rnd(1.1, 2.7), lane = Math.random() < .5 ? 0 : 1; if (!rocks.some(o => o.lane === lane && ang(o.a, a) < .35)) packs.push({ a, lane, age: 0 }) }
     },

@@ -64,3 +64,7 @@
 - `src/resume.js` + print stylesheet: Ctrl/⌘+P anywhere (or "Résumé · print or save as PDF" on About, `resume` in the terminal, or the palette) prints a clean one-page A4 résumé. It's built only from data.js: experience, education, all ten projects with their headline number, repo link and caveats (MindMom: "Synthetic data, not clinically validated"), skills, awards.
 - About-page stack/record moved into `window.KK_ABOUT` (data.js) so the page and the résumé can't drift apart.
 - Smoke test now also checks: the résumé prints on exactly one page, and the playlist's current row is visible (regression guard for the class clash).
+
+## Cycle 10 (2026-12-22): Orbit fairness
+- Rocks used to have random angular speeds, so two rocks on different orbits could drift together into an unpassable wall. Now all rocks share one speed (rising slowly with time), so gaps never close after spawning, and a rock that would land too close to one on the other lane joins that rock's lane instead. The minimum gap scales with game speed (≥0.4s of travel), so a hop is always possible.
+- Audited Loss Landscape (390px) and Epoch (320px) on phones: both fit.
