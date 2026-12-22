@@ -5,7 +5,8 @@
     "build": "sh build.sh",
     "serve": "python -m http.server 8803",
     "test": "node tests/smoke.mjs",
-    "shots": "node tests/smoke.mjs --shots shots"
+    "shots": "node tests/smoke.mjs --shots shots",
+    "og": "node tests/og.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

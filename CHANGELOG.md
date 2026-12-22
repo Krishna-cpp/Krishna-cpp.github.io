@@ -17,3 +17,8 @@
 - Planet render loop pauses ~0.8s after a full-screen page or the arcade covers it (battery + perf).
 - No `shadowBlur` and no backdrop blur over animated canvases (both were stalling software rendering and would hurt phones); glows are a pre-rendered sprite; idle overlay repaints throttled to ~4fps.
 - Page text is no longer selectable while dragging the planet.
+
+## Cycle 2 (2026-12-22): SEO + sharing
+- Canonical URL, og:url/description/image (+ size and alt), Twitter large-image card.
+- `favicon.svg` (lime K tile), `apple-touch-icon.png`, `og-image.png` (1200x630, rendered from the real home scene with `npm run og`).
+- `robots.txt`, `sitemap.xml`, a styled `404.html` ("drifted out of orbit").
