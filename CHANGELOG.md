@@ -47,3 +47,9 @@
 - README rewritten: screenshot, features, layout table, commands.
 - GitHub Actions `smoke` workflow: builds, fails if committed index.html is stale, runs the Playwright smoke test.
 - Smoke screenshots are non-fatal (software GL sometimes takes >60s for one frame); functional checks stay strict.
+- CI is green on GitHub (smoke workflow, ~3 min).
+- Re-verified every other number in data.js against the live READMEs of lora-from-scratch, ts-benchmark, kaamsetu, canopy-watch, mindmom-ai, movie-recommender, rep-counter: all match.
+
+## Cycle 7 (2026-12-22): cursor + magnetic buttons
+- `src/cursor.js`: lime ring that trails the pointer, fills on interactive elements, and turns into a solid "DRAG" badge over the planet. Mouse/trackpad only; skipped on touch and for reduced motion; native cursor stays visible.
+- Magnetic pull (up to 8px) on the chip, launcher, menu toggle, arcade tiles and primary buttons.

@@ -85,6 +85,13 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;curso
 @media (prefers-reduced-motion:reduce){.bubble{transition:opacity .2s}.in-up{animation:none}.pre{transition:none}.mm,.mm nav{transition:none}}
 
 html.pages-open .labbtn{display:none}
+/* cursor ring (src/cursor.js; fine pointers only) */
+.cur{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid var(--lime);border-radius:50%;pointer-events:none;z-index:900;opacity:0;transition:opacity .25s,background .2s,border-color .2s;display:grid;place-items:center;mix-blend-mode:normal}
+.cur.on{opacity:1}
+.cur.int{background:rgba(198,255,61,.14)}
+.cur.drag{background:var(--lime);border-color:var(--lime)}
+.cur span{font:500 5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#050505}
+.chip .open,.labbtn,.mm .tg,.arc-go,.arc-x,.pclose,.arc-tile,.btn2.big{transition-property:background,color,border-color,transform,box-shadow,translate;transition-duration:.2s,.2s,.2s,.45s,.45s,.25s}
 
 /* ===== Off the clock: launcher, drawer, palette, toast ===== */
 html.pages-open .labbtn,html.arc-open .labbtn{display:none}
@@ -6307,6 +6314,44 @@ function start() { if (!raf && !covered()) { last = 0; raf = requestAnimationFra
 document.addEventListener("visibilitychange", start);
 // the shell's parallax used to move #char; we own its transform now
 start();
+})();
+
+/* Lime cursor ring + magnetic buttons. Mouse/trackpad only (never touch), off for reduced
+   motion. The native cursor stays visible: the ring is decoration, not a replacement. */
+(function () {
+if (REDUCED || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+const ring = document.createElement("div"); ring.className = "cur"; ring.setAttribute("aria-hidden", "true");
+ring.innerHTML = "<span></span>"; document.body.appendChild(ring);
+const label = ring.firstChild;
+let x = -100, y = -100, rx = -100, ry = -100, s = 1, ts = 1, raf = 0, shown = false;
+const INTER = "a,button,[role=slider],input,select,textarea,label,.wrow,[data-game],#char";
+const MAG = ".chip .open,.labbtn,.mm .tg,.arc-go,.arc-x,.pclose,.arc-tile,.btn2.big";
+let magEl = null;
+function loop() {
+  raf = 0;
+  const k = .22; rx += (x - rx) * k; ry += (y - ry) * k; s += (ts - s) * .2;
+  ring.style.transform = `translate(${rx.toFixed(1)}px,${ry.toFixed(1)}px) scale(${s.toFixed(3)})`;
+  if (Math.abs(x - rx) > .1 || Math.abs(y - ry) > .1 || Math.abs(ts - s) > .005) raf = requestAnimationFrame(loop);
+}
+const kick = () => { if (!raf) raf = requestAnimationFrame(loop) };
+addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  x = e.clientX; y = e.clientY;
+  if (!shown) { shown = true; rx = x; ry = y; ring.classList.add("on") }
+  const t = e.target instanceof Element ? e.target : null;
+  const over = t && t.closest(INTER), planet = t && t.id === "scene";
+  ts = over ? 1.8 : planet ? 2.4 : 1;
+  ring.classList.toggle("int", !!over); ring.classList.toggle("drag", !!planet && !over);
+  label.textContent = planet && !over ? "drag" : "";
+  // magnetic pull on a few hero buttons
+  const m = t && t.closest(MAG);
+  if (m !== magEl) { if (magEl) magEl.style.translate = ""; magEl = m }
+  if (m) { const r = m.getBoundingClientRect(), dx = (x - (r.left + r.width / 2)) / r.width, dy = (y - (r.top + r.height / 2)) / r.height; m.style.translate = `${(dx * 8).toFixed(1)}px ${(dy * 6).toFixed(1)}px` }
+  kick();
+}, { passive: true });
+addEventListener("pointerdown", e => { if (e.pointerType === "mouse") { ts *= .8; kick() } }, { passive: true });
+addEventListener("pointerup", e => { if (e.pointerType === "mouse") { ts /= .8; kick() } }, { passive: true });
+document.addEventListener("mouseleave", () => { ring.classList.remove("on"); shown = false });
 })();
 </script>
 </body></html>
