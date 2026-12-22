@@ -39,3 +39,11 @@
 - Shuffle is an on/off mode (affects next + auto-advance), with a toast.
 - Media Session API: title/artist/artwork on the lock screen + hardware media keys.
 - Remembers the last track (shown, never auto-played). Clearer "no preview, skipping" message.
+
+## Cycle 6 (2026-12-22): content accuracy, pages polish, CI
+- **TCP analyzer re-verified against its current README** (the repo was reworked): the old "8k req/s, 5 threads" claim is gone. Now: 11× throughput from keep-alive at 64 threads (149,002 vs 13,162 req/s), with the README's own takeaways and test setup. Chart values get thousands separators. Water-quality 95.3% re-checked (README: 0.9527).
+- Page top bar fade now spans the full width (was a hard band starting at the content padding).
+- Contact email breaks cleanly at the @ on narrow phones.
+- README rewritten: screenshot, features, layout table, commands.
+- GitHub Actions `smoke` workflow: builds, fails if committed index.html is stale, runs the Playwright smoke test.
+- Smoke screenshots are non-fatal (software GL sometimes takes >60s for one frame); functional checks stay strict.

@@ -1,0 +1,22 @@
+name: smoke
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # build from src/ and make sure the committed index.html is up to date
+      - run: sh build.sh
+      - run: git diff --exit-code --stat index.html || (echo "index.html is stale - run sh build.sh and commit" && exit 1)
+      - run: python3 -m http.server 8803 &
+      - run: node tests/smoke.mjs

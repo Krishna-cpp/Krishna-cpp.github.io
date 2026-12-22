@@ -15,7 +15,7 @@ for (const [w, h, t] of SIZES) {
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push('pageerror: ' + e.message));
   pg.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|itunes|net::ERR/i.test(m.text())) errs.push(m.text()); });
-  const shot = async (n) => { if (!SHOTS) return; const t0 = Date.now(); await pg.screenshot({ path: `${SHOTS}/${t}_${n}.png`, timeout: 120000, animations: 'disabled' }); const d = Date.now() - t0; if (d > 4000) console.log(`  slow shot ${n}: ${d}ms`); };
+  const shot = async (n) => { if (!SHOTS) return; const t0 = Date.now(); try { await pg.screenshot({ path: `${SHOTS}/${t}_${n}.png`, timeout: 60000, animations: 'disabled' }) } catch (e) { console.log(`  (screenshot ${n} timed out; software GL is slow, not a test failure)`) } const d = Date.now() - t0; if (d > 4000) console.log(`  slow shot ${n}: ${d}ms`); };
   const ov = async (tag) => {
     const o = await pg.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth,
       ...[...document.querySelectorAll('.pg.on, .lab.open, .lab.open .pn.on, .arc.on .arc-home, .arc.on .arc-in')].map(e => e.scrollWidth - e.clientWidth)));

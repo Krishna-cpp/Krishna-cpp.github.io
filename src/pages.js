@@ -19,7 +19,7 @@ function fig(f) {
   if (f.stack) {
     h += `<div class="stack">` + f.stack.map(s => `<i style="width:${s[1]}%">${s[1] >= 15 ? s[1] : ""}</i>`).join("") + `</div><div class="legend">` + f.stack.map(s => `<span>${esc(s[0])} ${s[1]}</span>`).join("") + `</div>`;
   } else f.bars.forEach(b => {
-    const [l, v, c, lo] = b, w = v / f.max * 100, left = lo ? lo / f.max * 100 : 0, val = lo ? `${lo}–${v}${f.unit}` : `${v}${f.unit}`;
+    const [l, v, c, lo] = b, w = v / f.max * 100, left = lo ? lo / f.max * 100 : 0, n = x => x >= 1000 ? x.toLocaleString("en-US") : x, val = lo ? `${n(lo)}–${n(v)}${f.unit}` : `${n(v)}${f.unit}`;
     h += `<div class="br"><div class="bl"><span>${esc(l)}</span><b>${val}</b></div><div class="bt"><div class="bf ${c || ""}" style="left:${left}%;width:${w - left}%"></div></div></div>`;
   });
   return h + "</div>";
@@ -69,7 +69,7 @@ function about() {
 function contact() {
   return `<div class="pgi">${bar("Contact", "say hi")}
   <a class="cbig" href="mailto:${EMAIL}" aria-label="Email Krishna">${ln("Let’s", 0)}${ln('<span class="o">build.</span>', 1)}</a>
-  <div class="cmail fd" style="--d:3"><a class="m" href="mailto:${EMAIL}">${EMAIL}</a><button class="ccopy" data-copy>Copy</button></div>
+  <div class="cmail fd" style="--d:3"><a class="m" href="mailto:${EMAIL}">${EMAIL.split("@").map((x, i) => `<span class="nw">${i ? "@" : ""}${x}</span>`).join("")}</a><button class="ccopy" data-copy>Copy</button></div>
   <div class="cgrid fd" style="--d:4"><a href="https://github.com/Krishna-cpp" target="_blank" rel="noopener"><span class="mono">Code</span><b>GitHub ↗</b></a><a href="https://www.linkedin.com/in/krishna-kumar-2aba79315" target="_blank" rel="noopener"><span class="mono">Network</span><b>LinkedIn ↗</b></a><div><span class="mono">Open to internships</span><b>Data science · cloud / data engineering · software</b></div></div>
   <div class="ctoast mono" role="status" id="ctoast">Email copied</div></div>`;
 }
