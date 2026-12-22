@@ -44,7 +44,6 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;curso
 .chip .open b{font-weight:800;font-size:16px;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .chip .open span{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;opacity:.65}
 .hint{position:fixed;left:var(--pad);bottom:26px;z-index:20;color:var(--fg);background:rgba(5,5,5,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 12px;border-radius:10px;border:1px solid rgba(var(--fgrgb),.16)}
-.sidebar-note{position:fixed;right:var(--pad);bottom:78px;z-index:20;color:var(--dim);text-align:right}
 
 /* character speech bubble */
 .bubble{font-family:var(--mono);position:absolute;left:calc(var(--cx) + var(--ch)*.1);bottom:calc(100vh - var(--cy) + var(--ch)*1.0);max-width:min(270px,calc(50vw - 30px));background:var(--fg);color:#050505;padding:9px 12px;border-radius:14px 14px 14px 4px;font-size:11px;line-height:1.4;text-transform:none;letter-spacing:0;opacity:0;transform:translateY(8px) scale(.94);transform-origin:0 100%;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.4)}

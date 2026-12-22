@@ -81,3 +81,9 @@
 ## Cycle 13 (2026-12-22): easter eggs
 - Shift + drag spins the planet at 4× ("hyperspeed"); the character drops it as a tip.
 - `matrix` / Konami rain is now lime on #050505 (was crimson), matching the palette.
+
+## Cycle 14 (2026-12-22): works preview + small-screen audit
+- Works list: a card trails the cursor with the hovered project's tags, one-liner and its real chart (bars grow in). Mouse only, hidden ≤900px and for reduced motion; flips to the left near the right edge.
+- Terminal `help` reworded to fit 320px without wrapping into a mess.
+- Removed dead `.sidebar-note` CSS; SPEC.md palette note matches CLAUDE.md.
+- Full screenshot pass at 1440/390/320: all green.

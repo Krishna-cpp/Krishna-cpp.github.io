@@ -90,6 +90,24 @@ function render(name) {
     wl.addEventListener("pointerover", e => { const r = e.target.closest(".wrow"); if (r) show(+r.dataset.i) });
     wl.addEventListener("focusin", e => { const r = e.target.closest(".wrow"); if (r) show(+r.dataset.i) });
     wl.addEventListener("pointerleave", () => bg.classList.remove("show"));
+    // a card that trails the cursor with the project's one-liner and chart (mouse only)
+    if (!RM && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const pv = document.createElement("div"); pv.className = "wpv"; pv.setAttribute("aria-hidden", "true"); el.appendChild(pv);
+      let x = 0, y = 0, tx = 0, ty = 0, raf = 0, on = false, ci = -1;
+      const loop = () => { x += (tx - x) * .18; y += (ty - y) * .18; pv.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; raf = on || Math.abs(tx - x) + Math.abs(ty - y) > 1 ? requestAnimationFrame(loop) : 0 };
+      wl.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        const w = pv.offsetWidth || 320, h = pv.offsetHeight || 200;
+        tx = e.clientX + 28 + w > innerWidth - 12 ? e.clientX - 28 - w : e.clientX + 28; ty = Math.max(12, Math.min(innerHeight - h - 12, e.clientY - h / 2));
+        if (!on) { x = tx; y = ty } if (!raf) raf = requestAnimationFrame(loop);
+      });
+      wl.addEventListener("pointerover", e => {
+        const r = e.target.closest(".wrow"); if (!r || e.pointerType !== "mouse") return; const i = +r.dataset.i;
+        if (i !== ci) { ci = i; const q = P[i]; pv.innerHTML = `<p class="mono">${pad(i + 1)} · ${q.tg}</p><b>${q.sl}</b>${q.fig ? fig(q.fig) : `<p class="mono nofig">${esc(q.stk)}</p>`}`; pv.classList.remove("grow"); void pv.offsetWidth; pv.classList.add("grow") }
+        pv.classList.add("on"); on = true;
+      });
+      wl.addEventListener("pointerleave", () => { pv.classList.remove("on"); on = false; ci = -1 });
+    }
   }
   return el;
 }

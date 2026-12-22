@@ -112,7 +112,7 @@ const SL={lora:0,forecast:1,ts:1,kaamsetu:2,canopy:3,mindmom:4,igniq:5,docfill:5
 const SLN=["lora","forecast","kaamsetu","canopy","mindmom","igniq","cinematch","tcp","water","webcam"];
 function tp(t,c){const d=document.createElement("div");d.textContent=t;if(c)d.className=c;TO.appendChild(d);TO.scrollTop=TO.scrollHeight}
 const CM={
- help(){["help          this list","whoami        one line","about         the short version","ls            list projects","cat <name>    read a project, e.g. cat lora","skills        what I build with","experience    where I've worked","contact       how to reach me","resume        print a one-page résumé","github | linkedin | email","music [next]  play something","film          Letterboxd","play [game]   orbit | loss | layers | epoch","theme         toggle light/dark","matrix        wake up","neofetch      the fancy one","clear"].forEach(l=>tp(l))},
+ help(){["help      this list","whoami    one line","about     short version","ls        projects","cat <p>   read one: cat lora","skills    my stack","experience  work so far","contact   reach me","resume    one-page PDF","github · linkedin · email","music     play a song","film      Letterboxd","play [g]  the arcade","matrix    wake up","neofetch  the fancy one","clear"].forEach(l=>tp(l))},
  whoami(){tp("Krishna Kumar: CS student who likes finding out what a model actually learned.")},
  about(){tp("B.Tech CSE (AI & ML), Christ University, Bengaluru. CGPA 9.27, class of 2028.");tp("I write small things from scratch, test them against honest baselines,");tp("and publish the parts that didn't work too. Open to internships in data");tp("science, cloud / data engineering and software.")},
  ls(){tp(SLN.map(x=>x+"/").join("  "),"c")},
