@@ -66,6 +66,13 @@ function contact() {
   <a class="cbig" href="mailto:${EMAIL}">${ln("Let’s", 0)} ${ln('<span class="o">build.</span>', 1)}<span class="sr"> Email me</span></a>
   <div class="cmail fd" style="--d:3"><a class="m" href="mailto:${EMAIL}">${EMAIL.split("@").map((x, i) => `<span class="nw">${i ? "@" : ""}${x}</span>`).join("")}</a><button class="ccopy" data-copy>Copy</button></div>
   <div class="cgrid fd" style="--d:4"><a href="https://github.com/Krishna-cpp" target="_blank" rel="noopener"><span class="mono">Code</span><b>GitHub ↗</b></a><a href="https://www.linkedin.com/in/krishna-kumar-2aba79315" target="_blank" rel="noopener"><span class="mono">Network</span><b>LinkedIn ↗</b></a><div><span class="mono">Open to internships</span><b>Data science · cloud / data engineering · software</b></div></div>
+  <form class="cform fd" style="--d:5" data-compose>
+    <p class="mono">Or write it here: it opens in your email app</p>
+    <div class="cwhy" role="radiogroup" aria-label="What is it about">${["Internship", "A project", "Just hi"].map((w, i) => `<label><input type="radio" name="why" value="${w}"${i ? "" : " checked"}><span>${w}</span></label>`).join("")}</div>
+    <label class="cf"><span class="mono">Your name</span><input name="who" autocomplete="name" maxlength="80"></label>
+    <label class="cf"><span class="mono">Message</span><textarea name="msg" rows="3" maxlength="2000" required></textarea></label>
+    <button type="submit">Open in email ↗</button>
+  </form>
   <div class="ctoast mono" role="status" id="ctoast">Email copied</div></div>`;
 }
 
@@ -154,6 +161,13 @@ host.addEventListener("click", e => {
   const row = t.closest(".wrow"); if (row) return goProject(+row.dataset.i);
   if (t.closest("[data-back]")) return open("works", { index: null });
   const go = t.closest("[data-go]"); if (go) return goProject(+go.dataset.go);
+  if (t.closest("[data-compose] button[type=submit]")) {
+    const f = t.closest("form"); if (!f.reportValidity()) return e.preventDefault(); e.preventDefault();
+    const d = new FormData(f), who = (d.get("who") || "").trim();
+    const subj = `${d.get("why")}${who ? " · from " + who : ""}`, body = `${d.get("msg").trim()}\n\n${who ? "— " + who : ""}`;
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    return;
+  }
   if (t.closest("[data-copy]")) {
     const done = () => { const ts = document.getElementById("ctoast"); if (ts) { ts.classList.add("on"); setTimeout(() => ts.classList.remove("on"), 1600) } };
     try { navigator.clipboard.writeText(EMAIL).then(done, fb) } catch (er) { fb() }

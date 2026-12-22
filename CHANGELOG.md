@@ -87,3 +87,6 @@
 - Terminal `help` reworded to fit 320px without wrapping into a mess.
 - Removed dead `.sidebar-note` CSS; SPEC.md palette note matches CLAUDE.md.
 - Full screenshot pass at 1440/390/320: all green.
+
+## Cycle 15 (2026-12-22): contact composer
+- Contact page: pick a topic (Internship / A project / Just hi), add a name and message, and "Open in email" builds a `mailto:` with subject and body filled in. No backend, no form service, nothing stored; validation blocks empty messages. Single column under 600px.
