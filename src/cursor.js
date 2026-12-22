@@ -2,7 +2,7 @@
    motion. The native cursor stays visible: the ring is decoration, not a replacement. */
 (function () {
 if (REDUCED || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-const ring = document.createElement("div"); ring.className = "cur"; ring.setAttribute("aria-hidden", "true");
+const ring = document.createElement("div"); ring.className = "kcur"; ring.setAttribute("aria-hidden", "true");
 ring.innerHTML = "<span></span>"; document.body.appendChild(ring);
 const label = ring.firstChild;
 let x = -100, y = -100, rx = -100, ry = -100, s = 1, ts = 1, raf = 0, shown = false;

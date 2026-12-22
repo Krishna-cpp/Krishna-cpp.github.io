@@ -86,11 +86,11 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;curso
 
 html.pages-open .labbtn{display:none}
 /* cursor ring (src/cursor.js; fine pointers only) */
-.cur{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid var(--lime);border-radius:50%;pointer-events:none;z-index:900;opacity:0;transition:opacity .25s,background .2s,border-color .2s;display:grid;place-items:center;mix-blend-mode:normal}
-.cur.on{opacity:1}
-.cur.int{background:rgba(198,255,61,.14)}
-.cur.drag{background:var(--lime);border-color:var(--lime)}
-.cur span{font:500 5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#050505}
+.kcur{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid var(--lime);border-radius:50%;pointer-events:none;z-index:900;opacity:0;transition:opacity .25s,background .2s,border-color .2s;display:grid;place-items:center;mix-blend-mode:normal}
+.kcur.on{opacity:1}
+.kcur.int{background:rgba(198,255,61,.14)}
+.kcur.drag{background:var(--lime);border-color:var(--lime)}
+.kcur span{font:500 5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#050505}
 .chip .open,.labbtn,.mm .tg,.arc-go,.arc-x,.pclose,.arc-tile,.btn2.big{transition-property:background,color,border-color,transform,box-shadow,translate;transition-duration:.2s,.2s,.2s,.45s,.45s,.25s}
 
 /* ===== Off the clock: launcher, drawer, palette, toast ===== */
@@ -247,14 +247,14 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .arc-home{flex:1;overflow:auto;min-height:0;padding-bottom:20px}
 .arc-h{font-weight:800;font-size:clamp(64px,13vw,210px);line-height:.82;letter-spacing:-.06em;margin:clamp(6px,2vw,24px) 0 clamp(18px,3vw,40px);display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 .2em}
 .arc-h em{font-family:var(--ser);font-weight:400;font-style:italic;letter-spacing:-.01em;color:var(--lime);font-size:.24em;line-height:1;margin-top:.5em}
-.arc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+.arc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
 .arc-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:22px;padding:clamp(16px,1.6vw,22px);min-height:clamp(280px,34vw,420px);overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s;isolation:isolate}
 .arc-tile:hover,.arc-tile:focus-visible{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .arc-tile .no{opacity:.7}
 .arc-tile .art{display:block;width:clamp(90px,10vw,140px);margin:auto 0 18px -4px;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .arc-tile:hover .art{transform:scale(1.08) rotate(-4deg)}
 .arc-tile .art svg{width:100%;height:auto;display:block;overflow:visible}
-.arc-tile b{font-weight:800;font-size:clamp(30px,3.2vw,50px);letter-spacing:-.05em;line-height:.9}
+.arc-tile b{font-weight:800;font-size:clamp(26px,2.5vw,44px);letter-spacing:-.05em;line-height:.9}
 .arc-tile .bl{font-size:14px;line-height:1.3;margin-top:10px;opacity:.82;max-width:28ch}
 .arc-tile .bs{margin-top:14px;opacity:.75}
 .arc-tile .go{position:absolute;right:16px;top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid currentColor;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s}
@@ -263,6 +263,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .arc .t-vio{background:#6c47ff;color:#f1f0ea}
 .arc .t-bone{background:#f1f0ea;color:#050505}
 .arc .t-ink{background:#0e0e10;color:#f1f0ea;border:1px solid rgba(241,240,234,.18)}
+.arc .t-crim{background:#e5233b;color:#f1f0ea}
 .arc .t-ink:hover{border-color:var(--lime)}
 .arc-tile .spin{transform-origin:60px 60px;animation:arcspin 6s linear infinite}
 .arc-tile .bob{animation:arcbob 2.4s ease-in-out infinite}
@@ -318,6 +319,21 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .arc-run:hover{background:#f1f0ea!important}.arc-run:disabled{opacity:.6;cursor:default}
 .arc-lvh{flex:1;min-width:220px;text-transform:none;letter-spacing:0;font-size:12px}
 
+/* Commit (typing) */
+.cm{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:clamp(16px,4vw,48px);position:relative}
+.cm-src{position:relative;z-index:2;color:var(--lime);text-decoration:none;align-self:flex-start;border:1px solid rgba(198,255,61,.35);border-radius:999px;padding:6px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-src:hover{background:var(--lime);color:#050505}
+.cm-line{font:500 clamp(17px,2.6vw,32px)/1.5 var(--mono);letter-spacing:0;word-break:break-all;color:#4a4843}
+.cm-line span{border-radius:3px;transition:color .08s}
+.cm-line .ok{color:#f1f0ea}
+.cm-line .bad{color:#050505;background:#e5233b}
+.cm-line .cur{box-shadow:inset 0 -3px var(--lime);animation:cmblink 1s steps(1) infinite}
+.cm-line.buzz{animation:epshake .25s}
+@keyframes cmblink{50%{box-shadow:none}}
+.cm-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text;font-size:16px;border:0}
+.cm-prog{display:flex;gap:6px}.cm-prog i{height:6px;flex:1;max-width:60px;border-radius:6px;background:rgba(241,240,234,.14)}.cm-prog i.d{background:var(--lime)}.cm-prog i.c{background:#f1f0ea}
+.cm-hint{font-size:11px}
+.arc-tile .blink{animation:cmblink 1s steps(1) infinite}
 /* Epoch (DOM game) */
 .ep{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);padding:16px 10px}
 .ep-grid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px}
@@ -343,6 +359,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .ep-kb button.x{background:#0d0d0f!important;color:#55524d}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+@media (max-width:1200px){.arc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1000px){.arc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-tile{min-height:250px}}
 @media (max-width:560px){
   .arc-grid{grid-template-columns:1fr 1fr;gap:8px}
@@ -357,7 +374,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
   .arc-lvh{display:none}
 }
 @media (max-width:360px){.arc-tile .bl{display:none}.arc-tile{min-height:170px}}
-@media (prefers-reduced-motion:reduce){.arc,.arc.on{transition:none}.arc-tile,.arc-tile .art,.arc-card,.arc-tile .go{transition:none}.arc-tile .spin,.arc-tile .bob,.arc-tile .dash,.ep-c.pop,.ep-c.rev,.ep-row.shake{animation:none}}
+@media (prefers-reduced-motion:reduce){.arc,.arc.on{transition:none}.arc-tile,.arc-tile .art,.arc-card,.arc-tile .go{transition:none}.arc-tile .spin,.arc-tile .bob,.arc-tile .dash,.arc-tile .blink,.cm-line .cur,.ep-c.pop,.ep-c.rev,.ep-row.shake{animation:none}}
 </style></head><body>
 <div class="pre" id="pre" aria-hidden="true"><b id="pren">000</b><span>Krishna Kumar<br>warming up the planet</span></div>
 <a class="brand" href="#" aria-label="Krishna Kumar, home">Krishna Kumar<i>.</i></a>
@@ -367,7 +384,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
     <a href="#works" data-go="works">Works<small>10 projects</small></a>
     <a href="#about" data-go="about">About<small>who / how</small></a>
     <a href="#contact" data-go="contact">Contact<small>say hi</small></a>
-    <button data-go="play">Play<small>4 games</small></button>
+    <button data-go="play">Play<small>5 games</small></button>
     <button data-go="music">Music &amp; film<small>off the clock</small></button>
     <button id="palbtn" class="pal">Command palette <small>⌘K</small></button>
   </nav>
@@ -544,7 +561,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
     <div class="row2"><a class="btn2" href="https://letterboxd.com/krishnahaha/" target="_blank" rel="noopener">Letterboxd ↗</a><a class="btn2" href="https://github.com/Krishna-cpp/movie-recommender" target="_blank" rel="noopener">CineMatch ↗</a></div>
   </div>
   <div class="pn pl" data-p="play">
-    <p class="mono dim">Arcade · four small games</p>
+    <p class="mono dim">Arcade · five small games</p>
     <div class="labg" id="labgames"></div>
     <button class="btn2 big wide" id="arcopen">Open the arcade ↗</button>
   </div>
@@ -5543,6 +5560,7 @@ const ART = {
   orbit: `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="20" fill="#050505"/><circle cx="60" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle class="spin" cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6" opacity=".55"/><g class="spin"><rect x="88" y="54" width="12" height="12" rx="3" fill="#050505"/></g><path d="M18 30l7 3-3 7-7-3z" fill="#050505"/></svg>`,
   loss: `<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="74" cy="66" rx="40" ry="26" opacity=".35"/><ellipse cx="74" cy="66" rx="28" ry="17" opacity=".55"/><ellipse cx="74" cy="66" rx="15" ry="8" opacity=".8"/><circle cx="74" cy="66" r="3" fill="currentColor"/><path class="dash" d="M14 22 L30 46 L22 58 L44 62 L52 72 L66 64 L74 66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="22" r="6" fill="currentColor"/></svg>`,
   layers: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="92" width="76" height="14" rx="4" fill="currentColor" opacity=".45"/><rect x="26" y="74" width="72" height="14" rx="4" fill="currentColor" opacity=".6"/><rect x="26" y="56" width="62" height="14" rx="4" fill="currentColor" opacity=".8"/><rect class="bob" x="34" y="30" width="62" height="14" rx="4" fill="currentColor"/></svg>`,
+  commit: `<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 38 L12 60 L30 82"/><path d="M90 38 L108 60 L90 82"/><path d="M68 28 L52 92"/><rect class="blink" x="40" y="98" width="40" height="6" rx="3" fill="currentColor" stroke="none"/></svg>`,
   epoch: `<svg viewBox="0 0 120 120" aria-hidden="true" font-family="JBM,monospace" font-weight="500" font-size="15" text-anchor="middle"><g><rect x="6" y="44" width="20" height="24" rx="4" fill="#c6ff3d"/><text x="16" y="61" fill="#050505">E</text><rect x="29" y="44" width="20" height="24" rx="4" fill="#6c47ff"/><text x="39" y="61" fill="#f1f0ea">P</text><rect x="52" y="44" width="20" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="62" y="61" fill="currentColor">O</text><rect x="75" y="44" width="20" height="24" rx="4" fill="#c6ff3d"/><text x="85" y="61" fill="#050505">C</text><rect x="98" y="44" width="20" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="108" y="61" fill="currentColor">H</text></g></svg>`
 };
 
@@ -5584,7 +5602,7 @@ function build() {
   </section>
   <section class="arc-play" hidden>
     <div class="arc-top"><h3 class="arc-t"></h3><div class="arc-hud mono"><span class="arc-sc"></span><span class="arc-bs"></span></div></div>
-    <div class="arc-stage" tabindex="0"><canvas class="arc-cv"></canvas><div class="arc-dom"></div><div class="arc-ov"></div></div>
+    <div class="arc-stage" tabindex="0" role="application"><canvas class="arc-cv" aria-hidden="true"></canvas><div class="arc-dom"></div><div class="arc-ov" role="status" aria-live="polite"></div></div>
     <div class="arc-ctl"></div>
   </section></div>`;
   q(".arc-x").onclick = close;
@@ -5639,7 +5657,7 @@ function play(id) {
   q(".arc-home").hidden = true; q(".arc-play").hidden = false; q(".arc-back").hidden = false;
   q(".arc-crumb").textContent = g.n; q(".arc-sub").textContent = "game " + g.k;
   q(".arc-t").textContent = g.n; q(".arc-ctl").innerHTML = ""; q(".arc-dom").innerHTML = ""; q(".arc-ov").classList.remove("on");
-  el.dataset.game = g.id;
+  el.dataset.game = g.id; q(".arc-stage").setAttribute("aria-label", g.n + ". " + g.blurb + (g.keys ? " " + g.keys : ""));
   inst = g.make(api);
   q(".arc-cv").style.display = inst.canvas ? "block" : "none";
   inst.mount && inst.mount();
@@ -6013,11 +6031,78 @@ function makeEpoch(api) {
   };
 }
 
+/* ================= 05 · COMMIT (typing) ================= */
+// Every line below is copied verbatim (indentation stripped) from Krishna's public repos.
+const SNIPS = [
+  ["lora-from-scratch", "loralab/lora.py", "self.A = nn.Parameter(torch.empty(r, base.in_features, **kw))"],
+  ["lora-from-scratch", "loralab/lora.py", "self.B = nn.Parameter(torch.zeros(base.out_features, r, **kw))"],
+  ["lora-from-scratch", "loralab/lora.py", "return self.base(x) + (self.drop(x) @ self.A.T @ self.B.T) * self.scaling"],
+  ["lora-from-scratch", "loralab/lora.py", "return self.base.weight + self.scaling * (self.B @ self.A)"],
+  ["ts-benchmark", "tsbench/metrics.py", "return float(np.sqrt(np.mean((_arr(y_true) - _arr(y_pred)) ** 2)))"],
+  ["ts-benchmark", "tsbench/metrics.py", "scale = float(np.mean(np.abs(y_train[lag:] - y_train[:-lag])))"],
+  ["ts-benchmark", "tsbench/intervals.py", "return np.sort(abs_errors, axis=0)[k - 1]"],
+  ["tcp-performance-analyzer", "src/client.cpp", "size_t rank = static_cast<size_t>(std::ceil(p / 100.0 * sorted.size()));"],
+  ["tcp-performance-analyzer", "src/client.cpp", "return sorted[std::min(rank, sorted.size()) - 1];"],
+  ["rep-counter", "src/utils/calculateAngle.js", "const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x)"],
+  ["rep-counter", "src/utils/calculateAngle.js", "if (angle > 180) angle = 360 - angle"]
+];
+function makeCommit(api) {
+  const ROUND = 5;
+  let lines, li, t0, typed, errs, keys, done, inp;
+  const best = () => getBest("commit");
+  function hud() { const s = t0 ? (performance.now() - t0) / 1000 : 0, w = s > 1 ? Math.round(typed / 5 / (s / 60)) : 0; api.hud(`Line ${Math.min(li + 1, ROUND)}/${ROUND} · ${w} wpm`, "Best " + best() + " wpm") }
+  function newRound() {
+    const pool = SNIPS.slice(); lines = []; while (lines.length < ROUND && pool.length) lines.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+    li = 0; t0 = 0; typed = 0; errs = 0; keys = 0; done = false; render(); hud();
+  }
+  function render() {
+    const [repo, path, code] = lines[li];
+    api.dom.innerHTML = `<div class="cm"><a class="cm-src mono" href="https://github.com/Krishna-cpp/${repo}/blob/HEAD/${path}" target="_blank" rel="noopener">Krishna-cpp/${repo} · ${path} ↗</a>
+      <div class="cm-line" aria-hidden="true">${[...code].map(c => `<span>${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div>
+      <label class="sr" for="cm-in">Type this line of code: ${esc(code)}</label>
+      <input id="cm-in" class="cm-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+      <div class="cm-prog">${lines.map((_, i) => `<i class="${i < li ? "d" : i === li ? "c" : ""}"></i>`).join("")}</div>
+      <p class="cm-hint mono dm">Type the line exactly. It moves on by itself when it matches.</p></div>`;
+    inp = api.dom.querySelector(".cm-in");
+    inp.addEventListener("input", onInput);
+    paint(""); setTimeout(() => inp && inp.focus({ preventScroll: true }), 30);
+  }
+  function paint(v) {
+    const code = lines[li][2], sp = api.dom.querySelectorAll(".cm-line span");
+    sp.forEach((s, i) => { s.className = i < v.length ? (v[i] === code[i] ? "ok" : "bad") : i === v.length ? "cur" : "" });
+  }
+  function onInput() {
+    if (done) return;
+    const v = inp.value, code = lines[li][2];
+    if (!t0) t0 = performance.now();
+    keys++; if (v.length && v[v.length - 1] !== code[v.length - 1]) { errs++; api.dom.querySelector(".cm-line").classList.remove("buzz"); void api.dom.offsetWidth; api.dom.querySelector(".cm-line").classList.add("buzz"); haptic(10) }
+    paint(v); hud();
+    if (v === code) {
+      typed += code.length; li++;
+      if (li >= ROUND) return finish();
+      render(); hud();
+    }
+  }
+  function finish() {
+    done = true; const s = (performance.now() - t0) / 1000, wpm = Math.round(typed / 5 / (s / 60)), acc = Math.max(0, Math.round((1 - errs / Math.max(1, keys)) * 100));
+    const nb = wpm > best(); if (nb) { setBest("commit", wpm); celebrate() } hud();
+    api.overlay({ kicker: nb ? "New best" : "Pushed", title: wpm + " wpm", msg: `${ROUND} real lines from my repos in ${s.toFixed(1)}s, ${acc}% of keystrokes correct.`, btn: "Another round", onBtn: newRound, sub: "Words per minute = characters ÷ 5 per minute" });
+  }
+  return {
+    canvas: false,
+    mount() { newRound() },
+    intro() { api.overlay({ kicker: "Game 05", title: "Commit", msg: "Type five real lines of code from my public repos (LoRA, forecasting, a TCP benchmark, a rep counter) as fast and cleanly as you can. Each one links to its file.", btn: "Start typing", onBtn: () => inp && inp.focus() }) },
+    key(e) { if (e.key === "Enter" && done) { newRound(); return true } },
+    resize() {}, stop() { done = true }
+  };
+}
+
 GAMES = [
-  { id: "orbit", k: "01", n: "Orbit", color: "lime", blurb: "Hop between two orbits. Grab data, dodge rocks.", make: makeOrbit, bestText: () => "Best " + getBest("orbit") + " packets" },
-  { id: "loss", k: "02", n: "Loss Landscape", color: "vio", blurb: "SGD, Momentum or Adam: find the global minimum.", make: makeLoss, bestText: () => "Cleared " + getBest("loss.cleared") + "/4 levels" },
-  { id: "layers", k: "03", n: "Layers", color: "bone", blurb: "Stack a neural net. Overhang gets cut.", make: makeLayers, bestText: () => "Best " + getBest("layers") + " layers" },
-  { id: "epoch", k: "04", n: "Epoch", color: "ink", blurb: "Guess the five-letter CS term in six tries.", make: makeEpoch, bestText: () => "Best streak " + getBest("epoch") }
+  { id: "orbit", keys: "Space or tap to hop orbit.", k: "01", n: "Orbit", color: "lime", blurb: "Hop between two orbits. Grab data, dodge rocks.", make: makeOrbit, bestText: () => "Best " + getBest("orbit") + " packets" },
+  { id: "loss", keys: "Space to release, 1 2 3 pick the optimizer, arrow keys change the learning rate.", k: "02", n: "Loss Landscape", color: "vio", blurb: "SGD, Momentum or Adam: find the global minimum.", make: makeLoss, bestText: () => "Cleared " + getBest("loss.cleared") + "/4 levels" },
+  { id: "layers", keys: "Space or tap to drop a layer.", k: "03", n: "Layers", color: "bone", blurb: "Stack a neural net. Overhang gets cut.", make: makeLayers, bestText: () => "Best " + getBest("layers") + " layers" },
+  { id: "epoch", k: "04", n: "Epoch", color: "ink", blurb: "Guess the five-letter CS term in six tries.", make: makeEpoch, bestText: () => "Best streak " + getBest("epoch") },
+  { id: "commit", k: "05", n: "Commit", color: "crim", blurb: "Speed-type real lines of code from my repos.", make: makeCommit, bestText: () => "Best " + getBest("commit") + " wpm" }
 ];
 window.KKArcade = { open, close, isOpen: () => openState, games: () => GAMES.map(g => ({ id: g.id, n: g.n, blurb: g.blurb })), _sim: { LEVELS, simulate } };
 })();
@@ -6320,7 +6405,7 @@ start();
    motion. The native cursor stays visible: the ring is decoration, not a replacement. */
 (function () {
 if (REDUCED || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-const ring = document.createElement("div"); ring.className = "cur"; ring.setAttribute("aria-hidden", "true");
+const ring = document.createElement("div"); ring.className = "kcur"; ring.setAttribute("aria-hidden", "true");
 ring.innerHTML = "<span></span>"; document.body.appendChild(ring);
 const label = ring.firstChild;
 let x = -100, y = -100, rx = -100, ry = -100, s = 1, ts = 1, raf = 0, shown = false;

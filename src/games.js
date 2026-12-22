@@ -27,6 +27,7 @@ const ART = {
   orbit: `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="20" fill="#050505"/><circle cx="60" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle class="spin" cx="60" cy="60" r="36" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6" opacity=".55"/><g class="spin"><rect x="88" y="54" width="12" height="12" rx="3" fill="#050505"/></g><path d="M18 30l7 3-3 7-7-3z" fill="#050505"/></svg>`,
   loss: `<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="74" cy="66" rx="40" ry="26" opacity=".35"/><ellipse cx="74" cy="66" rx="28" ry="17" opacity=".55"/><ellipse cx="74" cy="66" rx="15" ry="8" opacity=".8"/><circle cx="74" cy="66" r="3" fill="currentColor"/><path class="dash" d="M14 22 L30 46 L22 58 L44 62 L52 72 L66 64 L74 66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="22" r="6" fill="currentColor"/></svg>`,
   layers: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="92" width="76" height="14" rx="4" fill="currentColor" opacity=".45"/><rect x="26" y="74" width="72" height="14" rx="4" fill="currentColor" opacity=".6"/><rect x="26" y="56" width="62" height="14" rx="4" fill="currentColor" opacity=".8"/><rect class="bob" x="34" y="30" width="62" height="14" rx="4" fill="currentColor"/></svg>`,
+  commit: `<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 38 L12 60 L30 82"/><path d="M90 38 L108 60 L90 82"/><path d="M68 28 L52 92"/><rect class="blink" x="40" y="98" width="40" height="6" rx="3" fill="currentColor" stroke="none"/></svg>`,
   epoch: `<svg viewBox="0 0 120 120" aria-hidden="true" font-family="JBM,monospace" font-weight="500" font-size="15" text-anchor="middle"><g><rect x="6" y="44" width="20" height="24" rx="4" fill="#c6ff3d"/><text x="16" y="61" fill="#050505">E</text><rect x="29" y="44" width="20" height="24" rx="4" fill="#6c47ff"/><text x="39" y="61" fill="#f1f0ea">P</text><rect x="52" y="44" width="20" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="62" y="61" fill="currentColor">O</text><rect x="75" y="44" width="20" height="24" rx="4" fill="#c6ff3d"/><text x="85" y="61" fill="#050505">C</text><rect x="98" y="44" width="20" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="108" y="61" fill="currentColor">H</text></g></svg>`
 };
 
@@ -68,7 +69,7 @@ function build() {
   </section>
   <section class="arc-play" hidden>
     <div class="arc-top"><h3 class="arc-t"></h3><div class="arc-hud mono"><span class="arc-sc"></span><span class="arc-bs"></span></div></div>
-    <div class="arc-stage" tabindex="0"><canvas class="arc-cv"></canvas><div class="arc-dom"></div><div class="arc-ov"></div></div>
+    <div class="arc-stage" tabindex="0" role="application"><canvas class="arc-cv" aria-hidden="true"></canvas><div class="arc-dom"></div><div class="arc-ov" role="status" aria-live="polite"></div></div>
     <div class="arc-ctl"></div>
   </section></div>`;
   q(".arc-x").onclick = close;
@@ -123,7 +124,7 @@ function play(id) {
   q(".arc-home").hidden = true; q(".arc-play").hidden = false; q(".arc-back").hidden = false;
   q(".arc-crumb").textContent = g.n; q(".arc-sub").textContent = "game " + g.k;
   q(".arc-t").textContent = g.n; q(".arc-ctl").innerHTML = ""; q(".arc-dom").innerHTML = ""; q(".arc-ov").classList.remove("on");
-  el.dataset.game = g.id;
+  el.dataset.game = g.id; q(".arc-stage").setAttribute("aria-label", g.n + ". " + g.blurb + (g.keys ? " " + g.keys : ""));
   inst = g.make(api);
   q(".arc-cv").style.display = inst.canvas ? "block" : "none";
   inst.mount && inst.mount();
@@ -497,11 +498,78 @@ function makeEpoch(api) {
   };
 }
 
+/* ================= 05 · COMMIT (typing) ================= */
+// Every line below is copied verbatim (indentation stripped) from Krishna's public repos.
+const SNIPS = [
+  ["lora-from-scratch", "loralab/lora.py", "self.A = nn.Parameter(torch.empty(r, base.in_features, **kw))"],
+  ["lora-from-scratch", "loralab/lora.py", "self.B = nn.Parameter(torch.zeros(base.out_features, r, **kw))"],
+  ["lora-from-scratch", "loralab/lora.py", "return self.base(x) + (self.drop(x) @ self.A.T @ self.B.T) * self.scaling"],
+  ["lora-from-scratch", "loralab/lora.py", "return self.base.weight + self.scaling * (self.B @ self.A)"],
+  ["ts-benchmark", "tsbench/metrics.py", "return float(np.sqrt(np.mean((_arr(y_true) - _arr(y_pred)) ** 2)))"],
+  ["ts-benchmark", "tsbench/metrics.py", "scale = float(np.mean(np.abs(y_train[lag:] - y_train[:-lag])))"],
+  ["ts-benchmark", "tsbench/intervals.py", "return np.sort(abs_errors, axis=0)[k - 1]"],
+  ["tcp-performance-analyzer", "src/client.cpp", "size_t rank = static_cast<size_t>(std::ceil(p / 100.0 * sorted.size()));"],
+  ["tcp-performance-analyzer", "src/client.cpp", "return sorted[std::min(rank, sorted.size()) - 1];"],
+  ["rep-counter", "src/utils/calculateAngle.js", "const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x)"],
+  ["rep-counter", "src/utils/calculateAngle.js", "if (angle > 180) angle = 360 - angle"]
+];
+function makeCommit(api) {
+  const ROUND = 5;
+  let lines, li, t0, typed, errs, keys, done, inp;
+  const best = () => getBest("commit");
+  function hud() { const s = t0 ? (performance.now() - t0) / 1000 : 0, w = s > 1 ? Math.round(typed / 5 / (s / 60)) : 0; api.hud(`Line ${Math.min(li + 1, ROUND)}/${ROUND} · ${w} wpm`, "Best " + best() + " wpm") }
+  function newRound() {
+    const pool = SNIPS.slice(); lines = []; while (lines.length < ROUND && pool.length) lines.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+    li = 0; t0 = 0; typed = 0; errs = 0; keys = 0; done = false; render(); hud();
+  }
+  function render() {
+    const [repo, path, code] = lines[li];
+    api.dom.innerHTML = `<div class="cm"><a class="cm-src mono" href="https://github.com/Krishna-cpp/${repo}/blob/HEAD/${path}" target="_blank" rel="noopener">Krishna-cpp/${repo} · ${path} ↗</a>
+      <div class="cm-line" aria-hidden="true">${[...code].map(c => `<span>${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div>
+      <label class="sr" for="cm-in">Type this line of code: ${esc(code)}</label>
+      <input id="cm-in" class="cm-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+      <div class="cm-prog">${lines.map((_, i) => `<i class="${i < li ? "d" : i === li ? "c" : ""}"></i>`).join("")}</div>
+      <p class="cm-hint mono dm">Type the line exactly. It moves on by itself when it matches.</p></div>`;
+    inp = api.dom.querySelector(".cm-in");
+    inp.addEventListener("input", onInput);
+    paint(""); setTimeout(() => inp && inp.focus({ preventScroll: true }), 30);
+  }
+  function paint(v) {
+    const code = lines[li][2], sp = api.dom.querySelectorAll(".cm-line span");
+    sp.forEach((s, i) => { s.className = i < v.length ? (v[i] === code[i] ? "ok" : "bad") : i === v.length ? "cur" : "" });
+  }
+  function onInput() {
+    if (done) return;
+    const v = inp.value, code = lines[li][2];
+    if (!t0) t0 = performance.now();
+    keys++; if (v.length && v[v.length - 1] !== code[v.length - 1]) { errs++; api.dom.querySelector(".cm-line").classList.remove("buzz"); void api.dom.offsetWidth; api.dom.querySelector(".cm-line").classList.add("buzz"); haptic(10) }
+    paint(v); hud();
+    if (v === code) {
+      typed += code.length; li++;
+      if (li >= ROUND) return finish();
+      render(); hud();
+    }
+  }
+  function finish() {
+    done = true; const s = (performance.now() - t0) / 1000, wpm = Math.round(typed / 5 / (s / 60)), acc = Math.max(0, Math.round((1 - errs / Math.max(1, keys)) * 100));
+    const nb = wpm > best(); if (nb) { setBest("commit", wpm); celebrate() } hud();
+    api.overlay({ kicker: nb ? "New best" : "Pushed", title: wpm + " wpm", msg: `${ROUND} real lines from my repos in ${s.toFixed(1)}s, ${acc}% of keystrokes correct.`, btn: "Another round", onBtn: newRound, sub: "Words per minute = characters ÷ 5 per minute" });
+  }
+  return {
+    canvas: false,
+    mount() { newRound() },
+    intro() { api.overlay({ kicker: "Game 05", title: "Commit", msg: "Type five real lines of code from my public repos (LoRA, forecasting, a TCP benchmark, a rep counter) as fast and cleanly as you can. Each one links to its file.", btn: "Start typing", onBtn: () => inp && inp.focus() }) },
+    key(e) { if (e.key === "Enter" && done) { newRound(); return true } },
+    resize() {}, stop() { done = true }
+  };
+}
+
 GAMES = [
-  { id: "orbit", k: "01", n: "Orbit", color: "lime", blurb: "Hop between two orbits. Grab data, dodge rocks.", make: makeOrbit, bestText: () => "Best " + getBest("orbit") + " packets" },
-  { id: "loss", k: "02", n: "Loss Landscape", color: "vio", blurb: "SGD, Momentum or Adam: find the global minimum.", make: makeLoss, bestText: () => "Cleared " + getBest("loss.cleared") + "/4 levels" },
-  { id: "layers", k: "03", n: "Layers", color: "bone", blurb: "Stack a neural net. Overhang gets cut.", make: makeLayers, bestText: () => "Best " + getBest("layers") + " layers" },
-  { id: "epoch", k: "04", n: "Epoch", color: "ink", blurb: "Guess the five-letter CS term in six tries.", make: makeEpoch, bestText: () => "Best streak " + getBest("epoch") }
+  { id: "orbit", keys: "Space or tap to hop orbit.", k: "01", n: "Orbit", color: "lime", blurb: "Hop between two orbits. Grab data, dodge rocks.", make: makeOrbit, bestText: () => "Best " + getBest("orbit") + " packets" },
+  { id: "loss", keys: "Space to release, 1 2 3 pick the optimizer, arrow keys change the learning rate.", k: "02", n: "Loss Landscape", color: "vio", blurb: "SGD, Momentum or Adam: find the global minimum.", make: makeLoss, bestText: () => "Cleared " + getBest("loss.cleared") + "/4 levels" },
+  { id: "layers", keys: "Space or tap to drop a layer.", k: "03", n: "Layers", color: "bone", blurb: "Stack a neural net. Overhang gets cut.", make: makeLayers, bestText: () => "Best " + getBest("layers") + " layers" },
+  { id: "epoch", k: "04", n: "Epoch", color: "ink", blurb: "Guess the five-letter CS term in six tries.", make: makeEpoch, bestText: () => "Best streak " + getBest("epoch") },
+  { id: "commit", k: "05", n: "Commit", color: "crim", blurb: "Speed-type real lines of code from my repos.", make: makeCommit, bestText: () => "Best " + getBest("commit") + " wpm" }
 ];
 window.KKArcade = { open, close, isOpen: () => openState, games: () => GAMES.map(g => ({ id: g.id, n: g.n, blurb: g.blurb })), _sim: { LEVELS, simulate } };
 })();

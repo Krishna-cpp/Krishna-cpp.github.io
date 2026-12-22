@@ -53,3 +53,9 @@
 ## Cycle 7 (2026-12-22): cursor + magnetic buttons
 - `src/cursor.js`: lime ring that trails the pointer, fills on interactive elements, and turns into a solid "DRAG" badge over the planet. Mouse/trackpad only; skipped on touch and for reduced motion; native cursor stays visible.
 - Magnetic pull (up to 8px) on the chip, launcher, menu toggle, arcade tiles and primary buttons.
+
+## Cycle 8 (2026-12-22): Commit, a fifth game + a class-name bug
+- **Commit** (game 05, crimson tile): speed-type five real lines of code. Each is copied verbatim from Krishna's public repos (lora-from-scratch, ts-benchmark, tcp-performance-analyzer, rep-counter) and links to its file. WPM + accuracy; best WPM saved. Uses a real (invisible) input so phone keyboards work.
+- Arcade grid: 5 columns on wide screens, 3 under 1200px, 2 on tablets/phones; tile titles sized to fit.
+- Arcade a11y: results card is a live region; the stage is labelled with the game's controls.
+- **Bug fixed:** the cycle-7 cursor ring used the class `.cur`, which the playlist (current track) and now the typing caret also use. Its styles made those invisible. Renamed to `.kcur`.

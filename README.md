@@ -10,11 +10,12 @@ My portfolio as a one-screen world. A procedural WebGL planet (three.js, shaders
 - **Planet:** drag it, or use ← →. The pin nearest the front fills the project chip. The satellite opens music and the asteroid opens the arcade. Quality steps down automatically on slow devices, and there's a 2D fallback without WebGL.
 - **Character:** breathes, blinks, follows the pointer, leans when the planet spins, falls asleep after 30 s, and hops after you win a game. Click him for tips.
 - **Pages:** Works (ten projects, each with its real numbers and a chart), About, Contact. Deep links like `#works/3` work.
-- **Arcade:** four original games, best scores saved in the browser.
+- **Arcade:** five original games, best scores saved in the browser.
   - *Orbit*: hop between two orbits, dodge rocks, grab data.
   - *Loss Landscape*: pick SGD, Momentum or Adam and a learning rate, and reach the global minimum of four loss surfaces.
   - *Layers*: stack a neural net; whatever overhangs gets cut.
   - *Epoch*: guess the five-letter CS term.
+  - *Commit*: speed-type real lines of code from my public repos.
 - **Extras:** command palette (Ctrl/⌘ + K), a terminal (`help`, `cat lora`, `neofetch`, `sudo hire krishna`), the Konami code.
 
 Every number on the site comes from the README of the linked repo.

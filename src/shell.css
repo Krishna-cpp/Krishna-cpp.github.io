@@ -74,9 +74,9 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;curso
 
 html.pages-open .labbtn{display:none}
 /* cursor ring (src/cursor.js; fine pointers only) */
-.cur{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid var(--lime);border-radius:50%;pointer-events:none;z-index:900;opacity:0;transition:opacity .25s,background .2s,border-color .2s;display:grid;place-items:center;mix-blend-mode:normal}
-.cur.on{opacity:1}
-.cur.int{background:rgba(198,255,61,.14)}
-.cur.drag{background:var(--lime);border-color:var(--lime)}
-.cur span{font:500 5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#050505}
+.kcur{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid var(--lime);border-radius:50%;pointer-events:none;z-index:900;opacity:0;transition:opacity .25s,background .2s,border-color .2s;display:grid;place-items:center;mix-blend-mode:normal}
+.kcur.on{opacity:1}
+.kcur.int{background:rgba(198,255,61,.14)}
+.kcur.drag{background:var(--lime);border-color:var(--lime)}
+.kcur span{font:500 5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#050505}
 .chip .open,.labbtn,.mm .tg,.arc-go,.arc-x,.pclose,.arc-tile,.btn2.big{transition-property:background,color,border-color,transform,box-shadow,translate;transition-duration:.2s,.2s,.2s,.45s,.45s,.25s}
