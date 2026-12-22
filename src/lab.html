@@ -1,0 +1,53 @@
+<button class="labbtn mono" id="labbtn" aria-haspopup="dialog" aria-expanded="false"><span class="eqs" aria-hidden="true"><i></i><i></i><i></i></span><span id="labnow">Off the clock</span><span aria-hidden="true">↗</span></button>
+<aside class="lab" id="lab" role="dialog" aria-label="Off the clock: music, film, play">
+  <div class="hd mono" role="tablist"><button role="tab" aria-selected="true" data-t="music">Music</button><button role="tab" aria-selected="false" data-t="film">Film</button><button role="tab" aria-selected="false" data-t="play">Play</button><button role="tab" aria-selected="false" data-t="term">Term</button><button class="x" id="labx" aria-label="Close">×</button></div>
+  <div class="pn mp on" data-p="music">
+    <div class="ti2" id="mti">Pick a song</div><div class="ar mono" id="mar">my playlist · tap play</div>
+    <div class="bar2" id="mbar" role="progressbar" aria-label="Preview progress"><i id="mfill"></i></div>
+    <div class="ctl2"><button class="btn2" id="mprev" aria-label="Previous">‹</button><button class="btn2 big" id="mpp">▶ Play</button><button class="btn2" id="mnext" aria-label="Next">›</button><button class="btn2" id="mshuf" aria-label="Shuffle">⤮</button></div>
+    <div class="sta mono" id="msta">30-second previews, streamed from Apple. Full tracks on Spotify.</div>
+    <input type="search" id="msearch" placeholder="Search my playlist…" aria-label="Search playlist">
+    <div class="tl" id="tl"></div>
+    <div class="row2"><a class="btn2" href="https://open.spotify.com/playlist/4n4Kk942isn6CVRev9n4gz" target="_blank" rel="noopener">Open in Spotify ↗</a><button class="btn2" id="memb">Spotify player ▾</button></div>
+    <div id="embh"></div>
+  </div>
+  <div class="pn fl" data-p="film">
+    <div class="big2">298<small>films logged on Letterboxd</small></div>
+    <div class="mono dim" style="margin-top:14px">Four favourites</div>
+    <div class="fav"><div><span>01</span><b>Marty Supreme</b><span>2025</span></div><div><span>02</span><b>Eternal Sunshine of the Spotless Mind</b><span>2004</span></div><div><span>03</span><b>Good Will Hunting</b><span>1997</span></div><div><span>04</span><b>The Lego Batman Movie</b><span>2017</span></div></div>
+    <div class="mono dim" style="margin-top:18px">Recently watched</div>
+    <div class="rc"><div>Welcome to the Jungle <span>★★★★</span></div><div>Black Panther: Wakanda Forever <span>★★★½</span></div><div>Shang-Chi and the Legend of the Ten Rings <span>★★★½</span></div><div>X2 <span>★★★½</span></div></div>
+    <p class="n2">The engineering side of this habit is CineMatch, a hybrid recommender that beat “most popular” by 74% on HitRate@10.</p>
+    <div class="row2" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn2" href="https://letterboxd.com/krishnahaha/" target="_blank" rel="noopener">Letterboxd ↗</a><a class="btn2" href="https://github.com/Krishna-cpp/movie-recommender" target="_blank" rel="noopener">CineMatch ↗</a></div>
+  </div>
+  <div class="pn" data-p="play">
+    <div class="gtabs"><button class="btn2" data-g="snake" aria-pressed="true">Snake</button><button class="btn2" data-g="2048" aria-pressed="false">2048</button><button class="btn2" data-g="mines" aria-pressed="false">Mines</button><button class="btn2" data-g="desc" aria-pressed="false">Descent</button></div>
+    <div class="gm" data-m="snake">
+      <canvas id="snk" width="240" height="240" tabindex="0" aria-label="Snake. Arrow keys or WASD to steer, swipe on touch." style="display:block;margin:0 auto;background:#0a0a0b;border:1px solid var(--line);width:240px;max-width:100%;aspect-ratio:1;touch-action:none"></canvas>
+      <div class="dpad"><button class="btn2 u" data-d="U" aria-label="Up">▲</button><button class="btn2 l" data-d="L" aria-label="Left">◀</button><button class="btn2 d" data-d="D" aria-label="Down">▼</button><button class="btn2 r" data-d="R" aria-label="Right">▶</button></div>
+      <div class="hud2 mono"><span id="sc">Score 0</span><span id="sm">Arrows / WASD</span><span id="hs">Best 0</span></div>
+    </div>
+    <div class="gm" data-m="2048" hidden>
+      <div class="g48" id="g48" aria-label="2048 board"></div>
+      <div class="hud2 mono"><span id="s48">Score 0</span><span id="m48">Arrows / swipe</span><span id="b48">Best 0</span></div>
+      <div class="row2" style="display:flex;gap:8px;margin-top:10px;justify-content:center"><button class="btn2" id="r48">New game</button></div>
+    </div>
+    <div class="gm" data-m="mines" hidden>
+      <div class="gmn" id="gmn" aria-label="Minesweeper board"></div>
+      <div class="hud2 mono"><span id="mmsg">Clear the board</span><span id="mcnt">10 mines</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:center"><button class="btn2" id="mflag" aria-pressed="false">⚑ Flag mode: off</button><button class="btn2" id="mnew">New</button></div>
+    </div>
+    <div class="gm" data-m="desc" hidden>
+      <canvas id="dsc" width="400" height="190" aria-label="Loss curve with a ball you roll by gradient descent"></canvas>
+      <div class="sl mono"><span>learn rate</span><input type="range" id="dlr" min="0.02" max="1.2" step="0.01" value="0.12" aria-label="Learning rate"><b id="dlrv">0.12</b></div>
+      <div class="sl mono"><span>momentum</span><input type="range" id="dmo" min="0" max="0.98" step="0.01" value="0.5" aria-label="Momentum"><b id="dmov">0.50</b></div>
+      <div class="hud2 mono"><span id="dmsg">Reach the deeper valley.</span><span id="dst"></span></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn2 big" id="drun">▶ Release</button><button class="btn2" id="dnew">New start</button></div>
+    </div>
+  </div>
+  <div class="pn tm" data-p="term" role="region" aria-label="Terminal">
+    <div id="tout" aria-live="polite"></div>
+    <div class="tin"><span>krishna@blr:~$</span><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal input" placeholder="type help"></div>
+  </div>
+</aside>
+<div class="cmd" id="cmd" role="dialog" aria-label="Command palette"><div class="box"><input id="cq" placeholder="Jump to…  (projects, sections, play music)" aria-label="Command"><ul id="cl"></ul></div></div>

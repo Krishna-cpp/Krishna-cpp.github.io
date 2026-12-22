@@ -1,0 +1,17 @@
+{
+  "name": "krishna-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "sh build.sh",
+    "serve": "python -m http.server 8803",
+    "test": "node tests/smoke.mjs",
+    "shots": "node tests/smoke.mjs --shots shots"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@playwright/test": "^1.48.0"
+  }
+}

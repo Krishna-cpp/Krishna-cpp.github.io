@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#050505;overflow:hidden;color:#f1f0ea;font:12px monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#chip{position:fixed;background:#c6ff3d;color:#000;padding:4px 8px;border-radius:6px;transform:translate(-50%,-140%);white-space:nowrap}
+#cm{position:fixed;width:8px;height:8px;background:red;border-radius:50%;transform:translate(-50%,-50%)}
+#log{position:fixed;left:8px;top:8px}</style>
+<canvas id=scene></canvas><div id=chip></div><div id=cm></div><div id=log></div>
+<script src=scene.bundle.js></script>
+<script>
+const L=[];const log=m=>{L.push(m);document.getElementById('log').textContent=L.slice(-4).join(' | ')};
+window.FRONT=-1;
+const info=KKWorld.init({canvas:document.getElementById('scene'),pins:Array.from({length:10},(_,i)=>({label:'P'+i,sub:''})),
+ onFront:i=>{FRONT=i;log('front '+i)},onPinClick:i=>log('pin '+i),onSatClick:()=>log('sat'),onRockClick:()=>log('rock')});
+function t(){const c=KKWorld.getCrown();const m=document.getElementById('cm');m.style.left=c.x+'px';m.style.top=c.y+'px';
+ const p=KKWorld.getPinScreen(FRONT<0?0:FRONT);const ch=document.getElementById('chip');if(p){ch.style.left=p.x+'px';ch.style.top=p.y+'px';ch.textContent='pin '+FRONT+' f='+p.front.toFixed(2)+(p.visible?'':' (hidden)')}
+ requestAnimationFrame(t)}t();window.INFO=info;
+</script>

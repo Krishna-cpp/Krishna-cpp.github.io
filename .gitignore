@@ -1,0 +1,9 @@
+node_modules/
+shots/
+*.bundle.js
+__pycache__/
+.claude/settings.local.json
+# internal agent notes (contain private info) - never publish
+CLAUDE.md
+PROMPT.md
+README_FIRST.md
