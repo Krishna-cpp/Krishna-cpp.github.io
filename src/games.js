@@ -36,7 +36,7 @@ const el = document.createElement("div");
 el.className = "arc"; el.id = "arc"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Arcade");
 document.body.appendChild(el);
 let GAMES = [];
-let idleN = 0, cur = null, inst = null, raf = 0, last = 0, W = 0, H = 0, dpr = 1, shakeA = 0, parts = [], ovBtn = null, prevFocus = null, openState = false;
+let gen = 0, idleN = 0, cur = null, inst = null, raf = 0, last = 0, W = 0, H = 0, dpr = 1, shakeA = 0, parts = [], ovBtn = null, prevFocus = null, openState = false;
 
 const api = {
   get W() { return W }, get H() { return H },
@@ -125,12 +125,17 @@ function play(id) {
   q(".arc-crumb").textContent = g.n; q(".arc-sub").textContent = "game " + g.k;
   q(".arc-t").textContent = g.n; q(".arc-ctl").innerHTML = ""; q(".arc-dom").innerHTML = ""; q(".arc-ov").classList.remove("on");
   el.dataset.game = g.id; q(".arc-stage").setAttribute("aria-label", g.n + ". " + g.blurb + (g.keys ? " " + g.keys : ""));
-  inst = g.make(api);
+  // each game gets its own handle: delayed overlays/HUD updates from a game that has
+  // since been closed are dropped instead of leaking into the next one
+  const my = ++gen, ga = Object.create(api);
+  ga.overlay = o => { if (gen === my && openState) api.overlay(o) };
+  ga.hud = (l, r) => { if (gen === my) api.hud(l, r) };
+  inst = g.make(ga);
   q(".arc-cv").style.display = inst.canvas ? "block" : "none";
   inst.mount && inst.mount();
   requestAnimationFrame(() => { resize(); inst.intro ? inst.intro() : null; startLoop(); api.focusStage() });
 }
-function teardown() { stopLoop(); if (inst && inst.stop) inst.stop(); inst = null; ovBtn = null }
+function teardown() { gen++; stopLoop(); if (inst && inst.stop) inst.stop(); inst = null; ovBtn = null }
 function home() {
   teardown(); cur = null; delete el.dataset.game;
   q(".arc-home").hidden = false; q(".arc-play").hidden = true; q(".arc-back").hidden = true;

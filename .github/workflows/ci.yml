@@ -20,3 +20,4 @@ jobs:
       - run: git diff --exit-code --stat index.html || (echo "index.html is stale - run sh build.sh and commit" && exit 1)
       - run: python3 -m http.server 8803 &
       - run: node tests/smoke.mjs
+      - run: node tests/a11y.mjs

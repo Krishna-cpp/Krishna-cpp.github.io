@@ -18,4 +18,4 @@ for (const [name, js] of states) {
   console.log(`[${name}] ${v.length ? '' : 'ok'}`);
   for (const x of v) console.log(`  ${x.impact} ${x.id}: ${x.help} (${x.nodes.length}) e.g. ${x.nodes[0].target.join(' ')} ${x.nodes[0].failureSummary?.split('\n')[1] || ''}`);
 }
-await b.close(); console.log(total ? `${total} serious/critical issue types` : 'no serious/critical issues'); process.exit(0);
+await b.close(); console.log(total ? `${total} serious/critical issue types` : 'no serious/critical issues'); process.exit(total ? 1 : 0);

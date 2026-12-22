@@ -72,3 +72,8 @@
 ## Cycle 11 (2026-12-22): accessibility audit
 - New `npm run a11y` (axe-core, dev-only) over home, works, detail, about, contact, music, terminal, arcade, Epoch, Commit.
 - Fixed all serious/critical findings: drawer close button moved out of the tablist; arcade tiles use their visible text as their name; Contact headline reads "Let's build. Email me". Result: 0 serious/critical issues.
+
+## Cycle 12 (2026-12-22): game switching bug, reduced motion, CI a11y
+- **Bug fixed:** a game's delayed result card (e.g. Loss Landscape's "Converged" after 0.5s) could pop up inside the *next* game if you switched quickly, and its button then crashed. Each game now gets its own API handle; calls from a closed game are dropped. Found by a reduced-motion run (where Loss converges instantly).
+- Reduced motion verified: preloader skips, no cursor ring, games still playable, no errors.
+- CI now also runs the axe audit and fails on serious/critical issues.
