@@ -100,3 +100,9 @@
 - New "Timeline" section on About (2024 → 2026 → 2028), built from `KK_ABOUT.time` in data.js: school start, Solasta Minds (Apr–Jun 2026), the three 2026 hackathons, IGNIQ (marked "now"), and graduation (outlined as future). Hackathon/IGNIQ entries link to their project page. Horizontal track on desktop that draws in; vertical on phones.
 - Only dated facts are used. Repo creation dates were considered but rejected: most repos were published in Nov 2026, which would misdate the work. Missing dates are questions in TODO_FOR_KRISHNA.md.
 - Caught another global class clash (`.tl` was the playlist's 200px scroller); timeline uses `.atl`, and the smoke test now fails if any timeline entry is clipped.
+
+## Cycle 18 (2026-12-23): UI sounds + mute toggle
+- `src/sfx.js`: every sound is synthesised in the browser with Web Audio (oscillators + filtered noise through a compressor). No audio files, nothing downloaded, works offline.
+- **Off by default** (no surprise noise for recruiters in an office). Speaker toggle beside Menu (lime when on, `aria-pressed`), `sound [on|off]` in the terminal, and a palette entry. Choice remembered on this device; audio context suspends when the tab is hidden.
+- Sounds: soft tick on hover (mouse only, throttled), tap on click, whoosh in/out for pages, drawer and arcade, a pentatonic bell per planet pin as it rotates to the front, chime for toasts. In the arcade: hop, packet collect, crash, block place (perfect stacks rise in pitch with the combo), win arpeggio.
+- Toggle hides while a page or the arcade is open (they own that corner for Close). Smoke test checks it is off by default, visible, and flips.

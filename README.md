@@ -7,6 +7,7 @@
 My portfolio as a one-screen world. A procedural WebGL planet (three.js, shaders only, no textures) you drag around, with ten project pins on it. Pages slide over it. An "Off the clock" drawer holds music previews, films, a terminal, and a small arcade.
 
 ## What's in it
+- **UI sounds** (off by default): synthesised live with Web Audio, no audio files. Speaker button next to Menu, `sound on|off` in the terminal, or the command palette.
 - **Planet:** drag it, or use ← →. The pin nearest the front fills the project chip. The satellite opens music and the asteroid opens the arcade. Quality steps down automatically on slow devices, and there's a 2D fallback without WebGL.
 - **Character:** breathes, blinks, follows the pointer, leans when the planet spins, falls asleep after 30 s, and hops after you win a game. Click him for tips.
 - **Pages:** Works (ten projects, each with its real numbers and a chart), About, Contact. Deep links like `#works/3` work.

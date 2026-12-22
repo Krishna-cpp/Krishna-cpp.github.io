@@ -82,7 +82,7 @@ const A=[
  ["Next song","music",()=>setTrack(cur<0?0:cur+1,true)],
  ["Open music","drawer",()=>labOpen("music")],["Open films (Letterboxd)","drawer",()=>labOpen("film")],
  ["Open terminal","drawer",()=>labOpen("term")],["Open the arcade","game",()=>{labClose();KKArcade.open()}],...KKArcade.games().map(g=>["Play "+g.n,"game",()=>{labClose();KKArcade.open(g.id)}]),
- ["Résumé: print or save as PDF","page",()=>print()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
+ ["Résumé: print or save as PDF","page",()=>print()],["Sound: on / off","setting",()=>window.KKSfx&&KKSfx.toggle()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
  ["GitHub","link",()=>open("https://github.com/Krishna-cpp","_blank")],["LinkedIn","link",()=>open("https://www.linkedin.com/in/krishna-kumar-2aba79315","_blank")]
 ];
 function cdraw(){
@@ -112,7 +112,7 @@ const SL={lora:0,forecast:1,ts:1,kaamsetu:2,canopy:3,mindmom:4,igniq:5,docfill:5
 const SLN=["lora","forecast","kaamsetu","canopy","mindmom","igniq","cinematch","tcp","water","webcam"];
 function tp(t,c){const d=document.createElement("div");d.textContent=t;if(c)d.className=c;TO.appendChild(d);TO.scrollTop=TO.scrollHeight}
 const CM={
- help(){["help      this list","whoami    one line","about     short version","ls        projects","cat <p>   read one: cat lora","skills    my stack","experience  work so far","contact   reach me","resume    one-page PDF","github · linkedin · email","music     play a song","film      Letterboxd","play [g]  the arcade","matrix    wake up","neofetch  the fancy one","clear"].forEach(l=>tp(l))},
+ help(){["help      this list","whoami    one line","about     short version","ls        projects","cat <p>   read one: cat lora","skills    my stack","experience  work so far","contact   reach me","resume    one-page PDF","sound     on / off","github · linkedin · email","music     play a song","film      Letterboxd","play [g]  the arcade","matrix    wake up","neofetch  the fancy one","clear"].forEach(l=>tp(l))},
  whoami(){tp("Krishna Kumar: CS student who likes finding out what a model actually learned.")},
  about(){tp("B.Tech CSE (AI & ML), Christ University, Bengaluru. CGPA 9.27, class of 2028.");tp("I write small things from scratch, test them against honest baselines,");tp("and publish the parts that didn't work too. Open to internships in data");tp("science, cloud / data engineering and software.")},
  ls(){tp(SLN.map(x=>x+"/").join("  "),"c")},
@@ -126,6 +126,7 @@ const CM={
  film(){setTab("film");tp("298 films logged. Favourites: Marty Supreme, Eternal Sunshine, Good Will Hunting, The Lego Batman Movie.")},
  play(a){const g=KKArcade.games().find(x=>x.id===a||x.n.toLowerCase().startsWith(a||"-"));labClose();KKArcade.open(g?g.id:undefined);tp(g?"starting "+g.n+"…":"opening the arcade…","d")},
  theme(){tp("only one theme here. the planet is the light source.","d")},
+ sound(a){const w=(a||"").trim();if(window.KKSfx){if(w==="on"||w==="off")KKSfx.set(w==="on");else if(!w)KKSfx.toggle();tp("sound "+(KKSfx.on()?"on: synthesised in your browser, no files":"off"),"d")}},
  matrix(){tp("Wake up, Krishna…","c");rainStart()},
  neofetch(){["krishna@bengaluru","-----------------","Degree    B.Tech CSE (AI & ML Hons), Christ Univ","CGPA      9.27","Now       intern @ IGNIQ","Builds    small models, tested against honest baselines","Fave film Marty Supreme"].forEach((l,i)=>tp(l,i<2?"c":""))},
  resume(){tp("opening the print dialog: save as PDF for a one-page résumé…","d");setTimeout(()=>print(),300)},

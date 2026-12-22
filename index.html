@@ -117,6 +117,21 @@ html.pages-open .labbtn{display:none}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* sound toggle (src/sfx.js) */
+.snd{position:fixed;top:calc(var(--pad) - 6px);right:calc(var(--pad) + 114px);z-index:39;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(5,5,5,.55);border:1px solid rgba(241,240,234,.22);color:#f1f0ea;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.snd:hover{border-color:#c6ff3d}
+.snd:focus-visible{outline:2px solid #c6ff3d;outline-offset:2px}
+.snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.snd .sp{fill:currentColor;stroke:none}
+.snd .w1,.snd .w2{display:none}
+.snd-on .snd{background:#c6ff3d;color:#050505;border-color:#c6ff3d}
+.snd-on .snd .w1,.snd-on .snd .w2{display:inline}.snd-on .snd .x{display:none}
+.snd-on .snd .w2{animation:sndw 1.6s ease-in-out infinite}
+@keyframes sndw{50%{opacity:.25}}
+html.pages-open .snd,html.arc-open .snd{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+@media(prefers-reduced-motion:reduce){.snd-on .snd .w2{animation:none}}
+@media print{.snd{display:none}}
+
 /* ===== Off the clock: launcher, drawer, palette, toast ===== */
 html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .mm nav .pal{font-size:15px;font-weight:500;letter-spacing:-.01em;border:0;margin-top:8px;padding:10px 0 0}
@@ -5668,7 +5683,8 @@ function rr(cx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); cx.beginPath(); 
 // pre-rendered soft glow (shadowBlur is far too slow on phones / software rendering)
 const GLOW = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(198,255,61,.55)"); g.addColorStop(.4, "rgba(198,255,61,.18)"); g.addColorStop(1, "rgba(198,255,61,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c })();
 const glow = (cx, x, y, r) => cx.drawImage(GLOW, x - r, y - r, r * 2, r * 2);
-const celebrate = () => document.dispatchEvent(new CustomEvent("kk:win"));
+const sfx = (n, a) => window.KKSfx && KKSfx.play(n, a);
+const celebrate = () => { sfx("win"); document.dispatchEvent(new CustomEvent("kk:win")) };
 
 /* ---------------- tile art (inline SVG) ---------------- */
 const ART = {
@@ -5838,9 +5854,9 @@ function makeOrbit(api) {
   function start() { reset(); running = true; api.focusStage() }
   const sp = () => ({ x: ox + Math.cos(sat.a) * sat.r, y: oy + Math.sin(sat.a) * sat.r });
   const ang = (a, b) => { let d = (a - b) % 6.2832; if (d < 0) d += 6.2832; return Math.min(d, 6.2832 - d) };
-  function hop() { if (!running || !alive) return; sat.lane ^= 1; haptic(8); const p = sp(); api.burst(p.x, p.y, C.lime, 6, 90) }
+  function hop() { if (!running || !alive) return; sat.lane ^= 1; haptic(8); sfx("hop"); const p = sp(); api.burst(p.x, p.y, C.lime, 6, 90) }
   function crash() {
-    alive = false; const p = sp(); api.burst(p.x, p.y, C.bone, 34, 260); api.burst(p.x, p.y, C.lime, 18, 200); api.shake(16); haptic([40, 30, 60]);
+    alive = false; sfx("crash"); const p = sp(); api.burst(p.x, p.y, C.bone, 34, 260); api.burst(p.x, p.y, C.lime, 18, 200); api.shake(16); haptic([40, 30, 60]);
     const nb = score > best(); if (nb) { setBest("orbit", score); celebrate() } hud();
     setTimeout(() => api.overlay({ kicker: nb ? "New best" : "Signal lost", title: score + (score === 1 ? " packet" : " packets"), msg: nb ? "That is a new record on this device." : "Best on this device: " + best() + ".", btn: "Fly again", onBtn: start, sub: "Tap or Space to hop orbit" }), 650);
   }
@@ -5860,7 +5876,7 @@ function makeOrbit(api) {
       const rw = .45 + Math.min(.4, t * .006);
       for (const r of rocks) { r.a -= rw * dt; r.rot += r.vr * dt; r.age += dt; const rx = ox + Math.cos(r.a) * lanes[r.lane], ry = oy + Math.sin(r.a) * lanes[r.lane]; if (Math.hypot(rx - p.x, ry - p.y) < r.s + R * .13) { crash(); return } }
       rocks = rocks.filter(r => r.age < 9);
-      for (const k of packs) { k.age += dt; const kx = ox + Math.cos(k.a) * lanes[k.lane], ky = oy + Math.sin(k.a) * lanes[k.lane]; if (!k.got && Math.hypot(kx - p.x, ky - p.y) < R * .26) { k.got = true; score++; hud(); api.burst(kx, ky, C.lime, 16, 150); haptic(12) } }
+      for (const k of packs) { k.age += dt; const kx = ox + Math.cos(k.a) * lanes[k.lane], ky = oy + Math.sin(k.a) * lanes[k.lane]; if (!k.got && Math.hypot(kx - p.x, ky - p.y) < R * .26) { k.got = true; score++; hud(); api.burst(kx, ky, C.lime, 16, 150); sfx("coin"); haptic(12) } }
       packs = packs.filter(k => !k.got && k.age < 7);
       if ((spawnT -= dt) <= 0) {
         spawnT = Math.max(.42, 1.45 - t * .018) * rnd(.7, 1.3);
@@ -5956,7 +5972,7 @@ function makeLoss(api) {
       const [sx, sy] = toS(pos[0], pos[1]); api.burst(sx, sy, C.lime, 30, 220); haptic(30); celebrate(); hud();
       setTimeout(() => api.overlay({ kicker: nb ? "New best" : "Converged", title: steps + " steps", msg: `${name} at learning rate ${lr()} reached the global minimum of “${L().n}”.` + (lv < 3 ? "" : " That's every level."), btn: lv < 3 ? "Next level" : "Play again", onBtn: () => { if (lv < 3) setLevel(lv + 1); else setLevel(0) }, sub: "Try a different optimizer to beat " + steps }), 500);
     } else if (r === "div") {
-      api.shake(12); haptic([30, 30, 30]);
+      api.shake(12); haptic([30, 30, 30]); sfx("crash");
       setTimeout(() => api.overlay({ kicker: "Diverged", title: "Loss → ∞", msg: `The steps grew until the ball flew off the map. Learning rate ${lr()} is too high for ${name} here.`, btn: "Try again", onBtn: reset }), 350);
     } else {
       const d = Math.hypot(pos[0] - L().m[0], pos[1] - L().m[1]), local = L().f(pos[0], pos[1]) - L().f(L().m[0], L().m[1]) > .05 && Math.hypot(...grad(L().f, pos[0], pos[1])) < .02;
@@ -6039,10 +6055,10 @@ function makeLayers(api) {
   function drop() {
     if (!running || !alive) return;
     const top = stack[stack.length - 1], a = Math.max(mv.x, top.x), b = Math.min(mv.x + mv.w, top.x + top.w), ov = b - a;
-    if (ov <= 0) { alive = false; debris.push({ x: mv.x, y: mv.y, w: mv.w, c: colFor(stack.length), vx: mv.dir * 60, vy: 0, r: 0, vr: mv.dir * 2 }); api.shake(14); haptic([40, 40, 80]); over(); return }
+    if (ov <= 0) { alive = false; debris.push({ x: mv.x, y: mv.y, w: mv.w, c: colFor(stack.length), vx: mv.dir * 60, vy: 0, r: 0, vr: mv.dir * 2 }); api.shake(14); haptic([40, 40, 80]); sfx("crash"); over(); return }
     let x = a, w = ov;
-    if (Math.abs(mv.x - top.x) < 5) { x = top.x; w = top.w; combo++; flash = 1; if (combo >= 3) { const g = Math.min(10, baseW - w); x -= g / 2; w += g } api.burst(lx(x + w / 2), ly(stack.length) + bh / 2, C.lime, 16, 160); haptic(15) }
-    else { combo = 0; const cutL = mv.x < top.x, cw = mv.w - ov; debris.push({ x: cutL ? mv.x : b, y: mv.y, w: cw, c: colFor(stack.length), vx: cutL ? -40 : 40, vy: -40, r: 0, vr: cutL ? -2.4 : 2.4 }); api.shake(3); haptic(8) }
+    if (Math.abs(mv.x - top.x) < 5) { x = top.x; w = top.w; combo++; flash = 1; sfx("place", combo); if (combo >= 3) { const g = Math.min(10, baseW - w); x -= g / 2; w += g } api.burst(lx(x + w / 2), ly(stack.length) + bh / 2, C.lime, 16, 160); haptic(15) }
+    else { combo = 0; sfx("place"); const cutL = mv.x < top.x, cw = mv.w - ov; debris.push({ x: cutL ? mv.x : b, y: mv.y, w: cw, c: colFor(stack.length), vx: cutL ? -40 : 40, vy: -40, r: 0, vr: cutL ? -2.4 : 2.4 }); api.shake(3); haptic(8) }
     stack.push({ x, w, y: stack.length, label: LAYER_NAMES[stack.length % LAYER_NAMES.length], c: colFor(stack.length), drop: 0 });
     n = stack.length - 1; hud(); camT = Math.max(0, stack.length * bh - api.H * .5); spawn();
   }
@@ -6313,7 +6329,7 @@ const A=[
  ["Next song","music",()=>setTrack(cur<0?0:cur+1,true)],
  ["Open music","drawer",()=>labOpen("music")],["Open films (Letterboxd)","drawer",()=>labOpen("film")],
  ["Open terminal","drawer",()=>labOpen("term")],["Open the arcade","game",()=>{labClose();KKArcade.open()}],...KKArcade.games().map(g=>["Play "+g.n,"game",()=>{labClose();KKArcade.open(g.id)}]),
- ["Résumé: print or save as PDF","page",()=>print()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
+ ["Résumé: print or save as PDF","page",()=>print()],["Sound: on / off","setting",()=>window.KKSfx&&KKSfx.toggle()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
  ["GitHub","link",()=>open("https://github.com/Krishna-cpp","_blank")],["LinkedIn","link",()=>open("https://www.linkedin.com/in/krishna-kumar-2aba79315","_blank")]
 ];
 function cdraw(){
@@ -6343,7 +6359,7 @@ const SL={lora:0,forecast:1,ts:1,kaamsetu:2,canopy:3,mindmom:4,igniq:5,docfill:5
 const SLN=["lora","forecast","kaamsetu","canopy","mindmom","igniq","cinematch","tcp","water","webcam"];
 function tp(t,c){const d=document.createElement("div");d.textContent=t;if(c)d.className=c;TO.appendChild(d);TO.scrollTop=TO.scrollHeight}
 const CM={
- help(){["help      this list","whoami    one line","about     short version","ls        projects","cat <p>   read one: cat lora","skills    my stack","experience  work so far","contact   reach me","resume    one-page PDF","github · linkedin · email","music     play a song","film      Letterboxd","play [g]  the arcade","matrix    wake up","neofetch  the fancy one","clear"].forEach(l=>tp(l))},
+ help(){["help      this list","whoami    one line","about     short version","ls        projects","cat <p>   read one: cat lora","skills    my stack","experience  work so far","contact   reach me","resume    one-page PDF","sound     on / off","github · linkedin · email","music     play a song","film      Letterboxd","play [g]  the arcade","matrix    wake up","neofetch  the fancy one","clear"].forEach(l=>tp(l))},
  whoami(){tp("Krishna Kumar: CS student who likes finding out what a model actually learned.")},
  about(){tp("B.Tech CSE (AI & ML), Christ University, Bengaluru. CGPA 9.27, class of 2028.");tp("I write small things from scratch, test them against honest baselines,");tp("and publish the parts that didn't work too. Open to internships in data");tp("science, cloud / data engineering and software.")},
  ls(){tp(SLN.map(x=>x+"/").join("  "),"c")},
@@ -6357,6 +6373,7 @@ const CM={
  film(){setTab("film");tp("298 films logged. Favourites: Marty Supreme, Eternal Sunshine, Good Will Hunting, The Lego Batman Movie.")},
  play(a){const g=KKArcade.games().find(x=>x.id===a||x.n.toLowerCase().startsWith(a||"-"));labClose();KKArcade.open(g?g.id:undefined);tp(g?"starting "+g.n+"…":"opening the arcade…","d")},
  theme(){tp("only one theme here. the planet is the light source.","d")},
+ sound(a){const w=(a||"").trim();if(window.KKSfx){if(w==="on"||w==="off")KKSfx.set(w==="on");else if(!w)KKSfx.toggle();tp("sound "+(KKSfx.on()?"on: synthesised in your browser, no files":"off"),"d")}},
  matrix(){tp("Wake up, Krishna…","c");rainStart()},
  neofetch(){["krishna@bengaluru","-----------------","Degree    B.Tech CSE (AI & ML Hons), Christ Univ","CGPA      9.27","Now       intern @ IGNIQ","Builds    small models, tested against honest baselines","Fave film Marty Supreme"].forEach((l,i)=>tp(l,i<2?"c":""))},
  resume(){tp("opening the print dialog: save as PDF for a one-page résumé…","d");setTimeout(()=>print(),300)},
@@ -6409,7 +6426,7 @@ function layout(){
 }
 let cur=0;
 const nm=$("#chipnm"),sb=$("#chipsb");
-function chip(i){cur=i;nm.textContent=String(i+1).padStart(2,"0")+" · "+P[i].ti.replace(/<[^>]+>/g,"");sb.textContent=P[i].tg+" · open ↗"}
+function chip(i){if(cur!==i&&cur!=null&&window.KKSfx)KKSfx.play("pin",i);cur=i;nm.textContent=String(i+1).padStart(2,"0")+" · "+P[i].ti.replace(/<[^>]+>/g,"");sb.textContent=P[i].tg+" · open ↗"}
 chip(0);
 $("#chipopen").onclick=()=>KKPages.open("works",{index:cur});
 if(window.KKWorld){
@@ -6585,6 +6602,96 @@ el.innerHTML = `
 <h2>Skills</h2>${A.stack.map(s => `<div class="row sk"><span class="d">${e(s[0])}</span><div>${s[1].map(e).join(", ")}</div></div>`).join("")}
 <h2>Awards &amp; certifications</h2>${extra.map(r => `<div class="row"><span class="d">${e(r[0])}</span><div><b>${e(r[1])}</b>. ${e(r[3])}</div></div>`).join("")}`;
 document.body.appendChild(el);
+})();
+
+/* UI sounds, synthesised with Web Audio: no audio files, nothing downloaded.
+   Off by default; the speaker button (or `sound on` in the terminal) turns them on, and the choice
+   is remembered on this device. Exposes window.KKSfx = { play(name, arg), on(), set(bool), toggle() }. */
+(function () {
+const KEY = "kk.sound";
+const log = []; // last sounds played (used by tests)
+let on = false, ctx = null, out = null, noise = null, lastTick = 0;
+try { on = localStorage.getItem(KEY) === "1" } catch (e) {}
+
+function init() {
+  if (ctx) return ctx.state === "suspended" ? ctx.resume() : null;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  ctx = new AC();
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6;
+  out = ctx.createGain(); out.gain.value = .22; out.connect(comp); comp.connect(ctx.destination);
+  noise = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate);
+  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+// one enveloped oscillator: frequency glides f0 -> f1 over dur
+function tone(f0, f1, dur, { type = "sine", vol = .5, at = 0, attack = .004 } = {}) {
+  const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02);
+}
+// filtered noise with a moving band
+function hiss(f0, f1, dur, { vol = .4, q = 1.2, type = "bandpass", at = 0 } = {}) {
+  const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .3); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + .02);
+}
+const bell = (f, at = 0, vol = .32, dur = .5) => { tone(f, f, dur, { type: "sine", vol, at }); tone(f * 2.76, f * 2.76, dur * .45, { type: "sine", vol: vol * .25, at }) };
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760];
+
+const S = {
+  tick() { const n = performance.now(); if (n - lastTick < 45) return; lastTick = n; tone(2600, 2000, .03, { type: "triangle", vol: .06 }) },
+  tap() { tone(560, 380, .08, { vol: .3 }); hiss(3000, 3000, .02, { vol: .08, type: "highpass" }) },
+  open() { hiss(350, 2600, .42, { vol: .22, q: 2 }) },
+  close() { hiss(2600, 350, .36, { vol: .18, q: 2 }) },
+  pin(i = 0) { bell(PENTA[i % PENTA.length], 0, .22, .45) },
+  chime() { bell(1318.5, 0, .2); bell(1975.5, .07, .16) },
+  hop() { tone(320, 640, .07, { type: "square", vol: .07 }) },
+  coin() { tone(988, 988, .07, { type: "triangle", vol: .22 }); tone(1319, 1319, .16, { type: "triangle", vol: .22, at: .07 }) },
+  place(c = 0) { tone(180, 90, .12, { vol: .45 }); if (c) tone(523.25 * Math.pow(2, Math.min(c, 12) / 12), 0, .2, { type: "triangle", vol: .16 }) },
+  crash() { hiss(1400, 160, .55, { vol: .5, type: "lowpass", q: .7 }); tone(140, 40, .5, { vol: .5 }) },
+  win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f, .22, { type: "triangle", vol: .2, at: i * .085 })) },
+  key() { tone(1200, 900, .025, { type: "square", vol: .03 }) },
+  error() { tone(220, 160, .16, { type: "sawtooth", vol: .08 }) },
+};
+
+function play(name, arg) {
+  if (!on || !S[name] || document.hidden) return;
+  try { init(); if (ctx && ctx.state === "running") { S[name](arg); log.push(name); if (log.length > 30) log.shift() } } catch (e) {}
+}
+function set(v) {
+  on = !!v; try { localStorage.setItem(KEY, on ? "1" : "0") } catch (e) {}
+  document.documentElement.classList.toggle("snd-on", on);
+  if (on) { init(); setTimeout(() => play("chime"), 30) } else if (ctx) ctx.suspend();
+  btn && (btn.setAttribute("aria-pressed", on), btn.setAttribute("aria-label", on ? "Sound on. Turn sound off" : "Sound off. Turn sound on"), btn.title = on ? "Sound: on" : "Sound: off");
+}
+window.KKSfx = { play, on: () => on, set, toggle: () => set(!on), log };
+
+/* ---------- toggle button ---------- */
+const btn = document.createElement("button");
+btn.className = "snd"; btn.type = "button";
+btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
+btn.onclick = () => set(!on);
+document.body.appendChild(btn);
+set(on);
+// the browser only allows audio after a gesture: resume on the first one if sound was left on
+addEventListener("pointerdown", () => { if (on) init() }, { once: true, capture: true });
+document.addEventListener("visibilitychange", () => { if (ctx && on) document.hidden ? ctx.suspend() : ctx.resume() });
+
+/* ---------- wiring: delegated, so it covers pages built later ---------- */
+const HOVER = ".mm nav a, .mm nav button, .wrow, .arc-tile, .labg button, .cgrid a, .te.lnk a, .chip button, .labbtn, .lab .hd button, .cvbtn";
+document.addEventListener("pointerover", e => { if (e.pointerType === "mouse" && e.target.closest && e.target.closest(HOVER) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(HOVER) === e.target.closest(HOVER))) play("tick") });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button, a"); if (b && b !== btn && !b.closest(".arc-stage, .arc-dom")) play("tap") }, true);
+// pages, drawer and arcade opening/closing, watched through the classes they already set
+const html = document.documentElement; let pOpen = html.classList.contains("pages-open"), aOpen = html.classList.contains("arc-open");
+new MutationObserver(() => {
+  const p = html.classList.contains("pages-open"), a = html.classList.contains("arc-open");
+  if (p !== pOpen) play(p ? "open" : "close"); if (a !== aOpen) play(a ? "open" : "close"); pOpen = p; aOpen = a;
+}).observe(html, { attributes: true, attributeFilter: ["class"] });
+const lab = document.getElementById("lab");
+if (lab) { let l = lab.classList.contains("open"); new MutationObserver(() => { const n = lab.classList.contains("open"); if (n !== l) play(n ? "open" : "close"); l = n }).observe(lab, { attributes: true, attributeFilter: ["class"] }) }
+const toast = document.getElementById("toast");
+if (toast) new MutationObserver(() => { if (toast.classList.contains("on")) play("chime") }).observe(toast, { attributes: true, attributeFilter: ["class"] });
 })();
 </script>
 </body></html>

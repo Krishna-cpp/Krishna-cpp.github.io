@@ -20,7 +20,8 @@ function rr(cx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); cx.beginPath(); 
 // pre-rendered soft glow (shadowBlur is far too slow on phones / software rendering)
 const GLOW = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(198,255,61,.55)"); g.addColorStop(.4, "rgba(198,255,61,.18)"); g.addColorStop(1, "rgba(198,255,61,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c })();
 const glow = (cx, x, y, r) => cx.drawImage(GLOW, x - r, y - r, r * 2, r * 2);
-const celebrate = () => document.dispatchEvent(new CustomEvent("kk:win"));
+const sfx = (n, a) => window.KKSfx && KKSfx.play(n, a);
+const celebrate = () => { sfx("win"); document.dispatchEvent(new CustomEvent("kk:win")) };
 
 /* ---------------- tile art (inline SVG) ---------------- */
 const ART = {
@@ -190,9 +191,9 @@ function makeOrbit(api) {
   function start() { reset(); running = true; api.focusStage() }
   const sp = () => ({ x: ox + Math.cos(sat.a) * sat.r, y: oy + Math.sin(sat.a) * sat.r });
   const ang = (a, b) => { let d = (a - b) % 6.2832; if (d < 0) d += 6.2832; return Math.min(d, 6.2832 - d) };
-  function hop() { if (!running || !alive) return; sat.lane ^= 1; haptic(8); const p = sp(); api.burst(p.x, p.y, C.lime, 6, 90) }
+  function hop() { if (!running || !alive) return; sat.lane ^= 1; haptic(8); sfx("hop"); const p = sp(); api.burst(p.x, p.y, C.lime, 6, 90) }
   function crash() {
-    alive = false; const p = sp(); api.burst(p.x, p.y, C.bone, 34, 260); api.burst(p.x, p.y, C.lime, 18, 200); api.shake(16); haptic([40, 30, 60]);
+    alive = false; sfx("crash"); const p = sp(); api.burst(p.x, p.y, C.bone, 34, 260); api.burst(p.x, p.y, C.lime, 18, 200); api.shake(16); haptic([40, 30, 60]);
     const nb = score > best(); if (nb) { setBest("orbit", score); celebrate() } hud();
     setTimeout(() => api.overlay({ kicker: nb ? "New best" : "Signal lost", title: score + (score === 1 ? " packet" : " packets"), msg: nb ? "That is a new record on this device." : "Best on this device: " + best() + ".", btn: "Fly again", onBtn: start, sub: "Tap or Space to hop orbit" }), 650);
   }
@@ -212,7 +213,7 @@ function makeOrbit(api) {
       const rw = .45 + Math.min(.4, t * .006);
       for (const r of rocks) { r.a -= rw * dt; r.rot += r.vr * dt; r.age += dt; const rx = ox + Math.cos(r.a) * lanes[r.lane], ry = oy + Math.sin(r.a) * lanes[r.lane]; if (Math.hypot(rx - p.x, ry - p.y) < r.s + R * .13) { crash(); return } }
       rocks = rocks.filter(r => r.age < 9);
-      for (const k of packs) { k.age += dt; const kx = ox + Math.cos(k.a) * lanes[k.lane], ky = oy + Math.sin(k.a) * lanes[k.lane]; if (!k.got && Math.hypot(kx - p.x, ky - p.y) < R * .26) { k.got = true; score++; hud(); api.burst(kx, ky, C.lime, 16, 150); haptic(12) } }
+      for (const k of packs) { k.age += dt; const kx = ox + Math.cos(k.a) * lanes[k.lane], ky = oy + Math.sin(k.a) * lanes[k.lane]; if (!k.got && Math.hypot(kx - p.x, ky - p.y) < R * .26) { k.got = true; score++; hud(); api.burst(kx, ky, C.lime, 16, 150); sfx("coin"); haptic(12) } }
       packs = packs.filter(k => !k.got && k.age < 7);
       if ((spawnT -= dt) <= 0) {
         spawnT = Math.max(.42, 1.45 - t * .018) * rnd(.7, 1.3);
@@ -308,7 +309,7 @@ function makeLoss(api) {
       const [sx, sy] = toS(pos[0], pos[1]); api.burst(sx, sy, C.lime, 30, 220); haptic(30); celebrate(); hud();
       setTimeout(() => api.overlay({ kicker: nb ? "New best" : "Converged", title: steps + " steps", msg: `${name} at learning rate ${lr()} reached the global minimum of “${L().n}”.` + (lv < 3 ? "" : " That's every level."), btn: lv < 3 ? "Next level" : "Play again", onBtn: () => { if (lv < 3) setLevel(lv + 1); else setLevel(0) }, sub: "Try a different optimizer to beat " + steps }), 500);
     } else if (r === "div") {
-      api.shake(12); haptic([30, 30, 30]);
+      api.shake(12); haptic([30, 30, 30]); sfx("crash");
       setTimeout(() => api.overlay({ kicker: "Diverged", title: "Loss → ∞", msg: `The steps grew until the ball flew off the map. Learning rate ${lr()} is too high for ${name} here.`, btn: "Try again", onBtn: reset }), 350);
     } else {
       const d = Math.hypot(pos[0] - L().m[0], pos[1] - L().m[1]), local = L().f(pos[0], pos[1]) - L().f(L().m[0], L().m[1]) > .05 && Math.hypot(...grad(L().f, pos[0], pos[1])) < .02;
@@ -391,10 +392,10 @@ function makeLayers(api) {
   function drop() {
     if (!running || !alive) return;
     const top = stack[stack.length - 1], a = Math.max(mv.x, top.x), b = Math.min(mv.x + mv.w, top.x + top.w), ov = b - a;
-    if (ov <= 0) { alive = false; debris.push({ x: mv.x, y: mv.y, w: mv.w, c: colFor(stack.length), vx: mv.dir * 60, vy: 0, r: 0, vr: mv.dir * 2 }); api.shake(14); haptic([40, 40, 80]); over(); return }
+    if (ov <= 0) { alive = false; debris.push({ x: mv.x, y: mv.y, w: mv.w, c: colFor(stack.length), vx: mv.dir * 60, vy: 0, r: 0, vr: mv.dir * 2 }); api.shake(14); haptic([40, 40, 80]); sfx("crash"); over(); return }
     let x = a, w = ov;
-    if (Math.abs(mv.x - top.x) < 5) { x = top.x; w = top.w; combo++; flash = 1; if (combo >= 3) { const g = Math.min(10, baseW - w); x -= g / 2; w += g } api.burst(lx(x + w / 2), ly(stack.length) + bh / 2, C.lime, 16, 160); haptic(15) }
-    else { combo = 0; const cutL = mv.x < top.x, cw = mv.w - ov; debris.push({ x: cutL ? mv.x : b, y: mv.y, w: cw, c: colFor(stack.length), vx: cutL ? -40 : 40, vy: -40, r: 0, vr: cutL ? -2.4 : 2.4 }); api.shake(3); haptic(8) }
+    if (Math.abs(mv.x - top.x) < 5) { x = top.x; w = top.w; combo++; flash = 1; sfx("place", combo); if (combo >= 3) { const g = Math.min(10, baseW - w); x -= g / 2; w += g } api.burst(lx(x + w / 2), ly(stack.length) + bh / 2, C.lime, 16, 160); haptic(15) }
+    else { combo = 0; sfx("place"); const cutL = mv.x < top.x, cw = mv.w - ov; debris.push({ x: cutL ? mv.x : b, y: mv.y, w: cw, c: colFor(stack.length), vx: cutL ? -40 : 40, vy: -40, r: 0, vr: cutL ? -2.4 : 2.4 }); api.shake(3); haptic(8) }
     stack.push({ x, w, y: stack.length, label: LAYER_NAMES[stack.length % LAYER_NAMES.length], c: colFor(stack.length), drop: 0 });
     n = stack.length - 1; hud(); camT = Math.max(0, stack.length * bh - api.H * .5); spawn();
   }

@@ -104,3 +104,18 @@ html.pages-open .labbtn{display:none}
   #cv .sk div{color:#222}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sound toggle (src/sfx.js) */
+.snd{position:fixed;top:calc(var(--pad) - 6px);right:calc(var(--pad) + 114px);z-index:39;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(5,5,5,.55);border:1px solid rgba(241,240,234,.22);color:#f1f0ea;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.snd:hover{border-color:#c6ff3d}
+.snd:focus-visible{outline:2px solid #c6ff3d;outline-offset:2px}
+.snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.snd .sp{fill:currentColor;stroke:none}
+.snd .w1,.snd .w2{display:none}
+.snd-on .snd{background:#c6ff3d;color:#050505;border-color:#c6ff3d}
+.snd-on .snd .w1,.snd-on .snd .w2{display:inline}.snd-on .snd .x{display:none}
+.snd-on .snd .w2{animation:sndw 1.6s ease-in-out infinite}
+@keyframes sndw{50%{opacity:.25}}
+html.pages-open .snd,html.arc-open .snd{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+@media(prefers-reduced-motion:reduce){.snd-on .snd .w2{animation:none}}
+@media print{.snd{display:none}}

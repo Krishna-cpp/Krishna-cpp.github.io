@@ -13,7 +13,7 @@ function layout(){
 }
 let cur=0;
 const nm=$("#chipnm"),sb=$("#chipsb");
-function chip(i){cur=i;nm.textContent=String(i+1).padStart(2,"0")+" · "+P[i].ti.replace(/<[^>]+>/g,"");sb.textContent=P[i].tg+" · open ↗"}
+function chip(i){if(cur!==i&&cur!=null&&window.KKSfx)KKSfx.play("pin",i);cur=i;nm.textContent=String(i+1).padStart(2,"0")+" · "+P[i].ti.replace(/<[^>]+>/g,"");sb.textContent=P[i].tg+" · open ↗"}
 chip(0);
 $("#chipopen").onclick=()=>KKPages.open("works",{index:cur});
 if(window.KKWorld){

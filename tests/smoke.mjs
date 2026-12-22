@@ -24,6 +24,12 @@ for (const [w, h, t] of SIZES) {
   console.log(`[${w}x${h}]`);
   await pg.goto(BASE, { timeout: 90000 }); await pg.waitForTimeout(3600); await shot('home'); await ov('home');
   if (!(await pg.evaluate(() => !!window.KKWorld))) fail('KKWorld missing');
+  { // sound: off by default, toggle visible on home, and it flips state
+    const sd = await pg.evaluate(() => { const b = document.querySelector('.snd'), r = b && b.getBoundingClientRect(); return { api: !!window.KKSfx, on: window.KKSfx && KKSfx.on(), vis: !!r && r.width > 30 && r.right <= innerWidth && r.top >= 0 } });
+    if (!sd.api || sd.on || !sd.vis) fail(`${t} sound toggle ${JSON.stringify(sd)}`);
+    await pg.click('.snd'); const on = await pg.evaluate(() => KKSfx.on()); await pg.click('.snd');
+    if (!on || await pg.evaluate(() => KKSfx.on())) fail(`${t} sound toggle does not flip`);
+  }
   // drag the planet
   await pg.mouse.move(w / 2, h * 0.8); await pg.mouse.down(); await pg.mouse.move(w / 2 - 200, h * 0.8, { steps: 8 }); await pg.mouse.up();
   await pg.waitForTimeout(600); await shot('drag');
