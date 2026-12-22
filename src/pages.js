@@ -47,17 +47,12 @@ function worksDetail(i) {
   <div class="dnav fd" style="--d:6" role="navigation" aria-label="Project navigation"><button data-go="${(i - 1 + P.length) % P.length}"><span class="mono dm">← ${pad((i - 1 + P.length) % P.length + 1)} Previous</span><b>${pv.ti}</b></button><button data-go="${(i + 1) % P.length}"><span class="mono dm">Next ${pad((i + 1) % P.length + 1)} →</span><b>${nx.ti}</b></button></div></div>`;
 }
 function about() {
-  const stack = [["Languages", ["Python", "C++", "Java", "TypeScript", "JavaScript", "Dart", "C"]], ["ML", ["PyTorch", "scikit-learn", "LightGBM", "statsmodels", "IBM Granite TTM", "MediaPipe"]], ["Data", ["MySQL", "PostgreSQL", "MongoDB", "DynamoDB", "3NF design, indexing, EXPLAIN"]], ["Web & cloud", ["Next.js", "React", "Angular", "Node", "FastAPI", "Prisma", "AWS (CDK, Lambda, RDS, S3)", "Flutter"]], ["Practice", ["pytest / Vitest", "GitHub Actions", "rolling-origin backtests", "Linux, POSIX sockets"]]];
-  const rec = [["2026 – now", "IGNIQ", "Intern", "The Canvas student portal: an offline multilingual document reader, and redesigns of the dashboard and weekly view."],
-    ["Apr – Jun 2026", "Solasta Minds", "Web development intern", "Role-based Next.js / TypeScript frontend for a B2B wellness platform with 5 user roles, from a Figma design. Prisma over PostgreSQL on AWS RDS; S3 for media. Consultancy project with Christ University."],
-    ["2024 – 2028", "Christ University", "B.Tech CSE, Honours AI & ML", "CGPA 9.27. Machine learning, probability & statistics, DBMS, operating systems, networks."],
-    ["Won", "First prize, CTF", "", "CSE Department capture-the-flag competition."],
-    ["Certified", "OCI AI Foundations<br>AWS Cloud Foundations", "", "Oracle Cloud Infrastructure AI Foundations Associate; AWS Academy Graduate (Cloud Foundations). Also MongoDB Basics, and Infosys Springboard in Software Engineering and Network Fundamentals."]];
+  const { stack, rec } = window.KK_ABOUT;
   return `<div class="pgi">${bar("About", "Krishna Kumar")}
   <h1 class="ah">${ln("About", 0)}${ln('<span class="o">me.</span>', 1)}</h1>
   <div class="ag">
    <p class="abio fd" style="--d:3">I’m a CS student in Bengaluru who writes small models <em>from scratch</em>, tests them against honest baselines, and publishes the parts that didn’t work too.</p>
-   <div class="afacts mono fd" style="--d:4"><div><span class="dm">Studying</span><b>B.Tech CSE, Honours AI &amp; ML</b>Christ University · class of 2028 · CGPA 9.27</div><div><span class="dm">Now</span><b>Intern at IGNIQ</b>The Canvas student portal</div><div><span class="dm">Open to</span><b>Internships</b>Data science · cloud / data engineering · software</div></div>
+   <div class="afacts mono fd" style="--d:4"><div><span class="dm">Studying</span><b>B.Tech CSE, Honours AI &amp; ML</b>Christ University · class of 2028 · CGPA 9.27</div><div><span class="dm">Now</span><b>Intern at IGNIQ</b>The Canvas student portal</div><div><span class="dm">Open to</span><b>Internships</b>Data science · cloud / data engineering · software</div><button class="cvbtn" data-print>Résumé · print or save as PDF ↗</button></div>
    <div class="asec"><h3>How I work <span class="mono">3</span></h3><div class="meth">
     <div class="fd" style="--d:5"><span class="mono">A</span><h4>Experiments, not demos</h4><p>Controlled studies, rolling-origin backtests, paired tests with corrections, and a baseline that is allowed to win. When a result isn’t significant, I say so in the README.</p></div>
     <div class="fd" style="--d:6"><span class="mono">B</span><h4>Systems that survive contact</h4><p>Infrastructure in code (CDK), relational schemas in 3NF, CI on every push, 115 tests across three repos, and privacy decisions made at the architecture level.</p></div>
@@ -137,6 +132,7 @@ function goProject(i) { open("works", { index: (i + P.length) % P.length }) }
 host.addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]")) return close();
+  if (t.closest("[data-print]")) return window.print();
   const row = t.closest(".wrow"); if (row) return goProject(+row.dataset.i);
   if (t.closest("[data-back]")) return open("works", { index: null });
   const go = t.closest("[data-go]"); if (go) return goProject(+go.dataset.go);

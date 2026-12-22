@@ -59,3 +59,8 @@
 - Arcade grid: 5 columns on wide screens, 3 under 1200px, 2 on tablets/phones; tile titles sized to fit.
 - Arcade a11y: results card is a live region; the stage is labelled with the game's controls.
 - **Bug fixed:** the cycle-7 cursor ring used the class `.cur`, which the playlist (current track) and now the typing caret also use. Its styles made those invisible. Renamed to `.kcur`.
+
+## Cycle 9 (2026-12-22): printable résumé
+- `src/resume.js` + print stylesheet: Ctrl/⌘+P anywhere (or "Résumé · print or save as PDF" on About, `resume` in the terminal, or the palette) prints a clean one-page A4 résumé. It's built only from data.js: experience, education, all ten projects with their headline number, repo link and caveats (MindMom: "Synthetic data, not clinically validated"), skills, awards.
+- About-page stack/record moved into `window.KK_ABOUT` (data.js) so the page and the résumé can't drift apart.
+- Smoke test now also checks: the résumé prints on exactly one page, and the playlist's current row is visible (regression guard for the class clash).

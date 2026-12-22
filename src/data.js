@@ -47,3 +47,13 @@ window.KK_PROJECTS=[
   d:"Draw in the air with your index finger and erase with an open palm. Count squats from your knee angle with a two-state machine, so wobbles don’t count as reps (down under 100°, up past 160°).",
   f:"",links:[["Air Whiteboard","https://github.com/Krishna-cpp/air-whiteboard"],["Rep Counter","https://github.com/Krishna-cpp/rep-counter"]],stk:"React · Vite · MediaPipe Tasks Vision"}
 ];
+
+/* About page + printable résumé share this. Facts only; nothing here is invented. */
+window.KK_ABOUT={
+ stack:[["Languages", ["Python", "C++", "Java", "TypeScript", "JavaScript", "Dart", "C"]], ["ML", ["PyTorch", "scikit-learn", "LightGBM", "statsmodels", "IBM Granite TTM", "MediaPipe"]], ["Data", ["MySQL", "PostgreSQL", "MongoDB", "DynamoDB", "3NF design, indexing, EXPLAIN"]], ["Web & cloud", ["Next.js", "React", "Angular", "Node", "FastAPI", "Prisma", "AWS (CDK, Lambda, RDS, S3)", "Flutter"]], ["Practice", ["pytest / Vitest", "GitHub Actions", "rolling-origin backtests", "Linux, POSIX sockets"]]],
+ rec:[["2026 – now", "IGNIQ", "Intern", "The Canvas student portal: an offline multilingual document reader, and redesigns of the dashboard and weekly view."],
+    ["Apr – Jun 2026", "Solasta Minds", "Web development intern", "Role-based Next.js / TypeScript frontend for a B2B wellness platform with 5 user roles, from a Figma design. Prisma over PostgreSQL on AWS RDS; S3 for media. Consultancy project with Christ University."],
+    ["2024 – 2028", "Christ University", "B.Tech CSE, Honours AI & ML", "CGPA 9.27. Machine learning, probability & statistics, DBMS, operating systems, networks."],
+    ["Won", "First prize, CTF", "", "CSE Department capture-the-flag competition."],
+    ["Certified", "OCI AI Foundations<br>AWS Cloud Foundations", "", "Oracle Cloud Infrastructure AI Foundations Associate; AWS Academy Graduate (Cloud Foundations). Also MongoDB Basics, and Infosys Springboard in Software Engineering and Network Fundamentals."]]
+};

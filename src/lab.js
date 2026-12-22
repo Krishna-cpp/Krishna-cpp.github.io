@@ -82,7 +82,7 @@ const A=[
  ["Next song","music",()=>setTrack(cur<0?0:cur+1,true)],
  ["Open music","drawer",()=>labOpen("music")],["Open films (Letterboxd)","drawer",()=>labOpen("film")],
  ["Open terminal","drawer",()=>labOpen("term")],["Open the arcade","game",()=>{labClose();KKArcade.open()}],...KKArcade.games().map(g=>["Play "+g.n,"game",()=>{labClose();KKArcade.open(g.id)}]),
- ["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
+ ["Résumé: print or save as PDF","page",()=>print()],["Copy email","contact",()=>{try{navigator.clipboard.writeText("krishnasingh1007.k@gmail.com")}catch(e){};$("#labnow").textContent="Email copied"}],
  ["GitHub","link",()=>open("https://github.com/Krishna-cpp","_blank")],["LinkedIn","link",()=>open("https://www.linkedin.com/in/krishna-kumar-2aba79315","_blank")]
 ];
 function cdraw(){
@@ -112,7 +112,7 @@ const SL={lora:0,forecast:1,ts:1,kaamsetu:2,canopy:3,mindmom:4,igniq:5,docfill:5
 const SLN=["lora","forecast","kaamsetu","canopy","mindmom","igniq","cinematch","tcp","water","webcam"];
 function tp(t,c){const d=document.createElement("div");d.textContent=t;if(c)d.className=c;TO.appendChild(d);TO.scrollTop=TO.scrollHeight}
 const CM={
- help(){["help          this list","whoami        one line","about         the short version","ls            list projects","cat <name>    read a project, e.g. cat lora","skills        what I build with","experience    where I've worked","contact       how to reach me","github | linkedin | email","music [next]  play something","film          Letterboxd","play [game]   orbit | loss | layers | epoch","theme         toggle light/dark","matrix        wake up","neofetch      the fancy one","clear"].forEach(l=>tp(l))},
+ help(){["help          this list","whoami        one line","about         the short version","ls            list projects","cat <name>    read a project, e.g. cat lora","skills        what I build with","experience    where I've worked","contact       how to reach me","resume        print a one-page résumé","github | linkedin | email","music [next]  play something","film          Letterboxd","play [game]   orbit | loss | layers | epoch","theme         toggle light/dark","matrix        wake up","neofetch      the fancy one","clear"].forEach(l=>tp(l))},
  whoami(){tp("Krishna Kumar: CS student who likes finding out what a model actually learned.")},
  about(){tp("B.Tech CSE (AI & ML), Christ University, Bengaluru. CGPA 9.27, class of 2028.");tp("I write small things from scratch, test them against honest baselines,");tp("and publish the parts that didn't work too. Open to internships in data");tp("science, cloud / data engineering and software.")},
  ls(){tp(SLN.map(x=>x+"/").join("  "),"c")},
@@ -128,6 +128,7 @@ const CM={
  theme(){tp("only one theme here. the planet is the light source.","d")},
  matrix(){tp("Wake up, Krishna…","c");rainStart()},
  neofetch(){["krishna@bengaluru","-----------------","Degree    B.Tech CSE (AI & ML Hons), Christ Univ","CGPA      9.27","Now       intern @ IGNIQ","Builds    small models, tested against honest baselines","Fave film Marty Supreme"].forEach((l,i)=>tp(l,i<2?"c":""))},
+ resume(){tp("opening the print dialog: save as PDF for a one-page résumé…","d");setTimeout(()=>print(),300)},
  clear(){TO.innerHTML=""},
  sudo(a){tp(a==="hire krishna"?"[sudo] permission granted. Generating offer letter… (please email me first.)":"krishna is not in the sudoers file. This incident will be reported.","c")}
 };

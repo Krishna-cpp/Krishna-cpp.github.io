@@ -46,6 +46,12 @@ for (const [w, h, t] of SIZES) {
     if (!on) fail(`drawer ${tab} not open`);
     if (tab === 'play') { await shot('play_arcade'); await pg.evaluate(() => KKArcade.close()); await pg.waitForTimeout(700); continue; }
     await shot('lab_' + tab); await ov('lab ' + tab);
+    if (tab === 'music') {
+      // regression: a stray global class once made the current track invisible
+      await pg.evaluate(() => document.querySelector('#tl button[data-i="0"]').click()); await pg.waitForTimeout(300);
+      const op = await pg.evaluate(() => { const b = document.querySelector('#tl button.cur'); return b ? +getComputedStyle(b).opacity : -1 });
+      if (op !== 1) fail(`${t} current track row not visible (opacity ${op})`);
+    }
     if (tab === 'term') {
       await pg.fill('#tin', 'help'); await pg.press('#tin', 'Enter'); await pg.waitForTimeout(300);
       if (!(await pg.evaluate(() => document.querySelector('#tout').textContent.length > 20))) fail('terminal no output');
@@ -69,6 +75,10 @@ for (const [w, h, t] of SIZES) {
   }
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(800);
   if (await pg.evaluate(() => KKArcade.isOpen())) fail('arcade did not close on Esc');
+  if (t === 'd') { // résumé must print on exactly one A4 page
+    await pg.emulateMedia({ media: 'print' }); const pdf = await pg.pdf({ format: 'A4', preferCSSPageSize: true }); await pg.emulateMedia({ media: 'screen' });
+    const n = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; if (n !== 1) fail(`résumé prints on ${n} pages`);
+  }
   if (errs.length) fail(`${t} console errors: ${errs.join(' | ')}`);
   await ctx.close();
 }
