@@ -68,3 +68,7 @@
 ## Cycle 10 (2026-12-22): Orbit fairness
 - Rocks used to have random angular speeds, so two rocks on different orbits could drift together into an unpassable wall. Now all rocks share one speed (rising slowly with time), so gaps never close after spawning, and a rock that would land too close to one on the other lane joins that rock's lane instead. The minimum gap scales with game speed (≥0.4s of travel), so a hop is always possible.
 - Audited Loss Landscape (390px) and Epoch (320px) on phones: both fit.
+
+## Cycle 11 (2026-12-22): accessibility audit
+- New `npm run a11y` (axe-core, dev-only) over home, works, detail, about, contact, music, terminal, arcade, Epoch, Commit.
+- Fixed all serious/critical findings: drawer close button moved out of the tablist; arcade tiles use their visible text as their name; Contact headline reads "Let's build. Email me". Result: 0 serious/critical issues.

@@ -6,13 +6,15 @@
     "serve": "python -m http.server 8803",
     "test": "node tests/smoke.mjs",
     "shots": "node tests/smoke.mjs --shots shots",
-    "og": "node tests/og.mjs"
+    "og": "node tests/og.mjs",
+    "a11y": "node tests/a11y.mjs"
   },
   "dependencies": {
     "three": "0.188.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2",
-    "@playwright/test": "^1.48.0"
+    "@playwright/test": "^1.48.0",
+    "axe-core": "^4.14.1",
+    "esbuild": "0.28.2"
   }
 }

@@ -57,7 +57,7 @@ const api = {
 const q = s => el.querySelector(s);
 
 function tile(g) {
-  return `<button class="arc-tile t-${g.color}" data-game="${g.id}" aria-label="${g.n}: ${g.blurb}"><span class="no mono">${g.k}</span><span class="art">${ART[g.id]}</span><b>${g.n}</b><span class="bl">${g.blurb}</span><span class="bs mono">${g.bestText()}</span><span class="go" aria-hidden="true">Play ↗</span></button>`;
+  return `<button class="arc-tile t-${g.color}" data-game="${g.id}"><span class="no mono">${g.k}</span><span class="art">${ART[g.id]}</span><b>${g.n}</b><span class="bl">${g.blurb}</span><span class="bs mono">${g.bestText()}</span><span class="go" aria-hidden="true">Play ↗</span></button>`;
 }
 function build() {
   el.innerHTML = `<div class="arc-in">

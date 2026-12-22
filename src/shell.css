@@ -104,3 +104,4 @@ html.pages-open .labbtn{display:none}
   #cv .pj .s{font:7pt "JBM",monospace;color:#666}
   #cv .sk div{color:#222}
 }
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

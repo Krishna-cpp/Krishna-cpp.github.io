@@ -63,7 +63,7 @@ function about() {
 }
 function contact() {
   return `<div class="pgi">${bar("Contact", "say hi")}
-  <a class="cbig" href="mailto:${EMAIL}" aria-label="Email Krishna">${ln("Let’s", 0)}${ln('<span class="o">build.</span>', 1)}</a>
+  <a class="cbig" href="mailto:${EMAIL}">${ln("Let’s", 0)} ${ln('<span class="o">build.</span>', 1)}<span class="sr"> Email me</span></a>
   <div class="cmail fd" style="--d:3"><a class="m" href="mailto:${EMAIL}">${EMAIL.split("@").map((x, i) => `<span class="nw">${i ? "@" : ""}${x}</span>`).join("")}</a><button class="ccopy" data-copy>Copy</button></div>
   <div class="cgrid fd" style="--d:4"><a href="https://github.com/Krishna-cpp" target="_blank" rel="noopener"><span class="mono">Code</span><b>GitHub ↗</b></a><a href="https://www.linkedin.com/in/krishna-kumar-2aba79315" target="_blank" rel="noopener"><span class="mono">Network</span><b>LinkedIn ↗</b></a><div><span class="mono">Open to internships</span><b>Data science · cloud / data engineering · software</b></div></div>
   <div class="ctoast mono" role="status" id="ctoast">Email copied</div></div>`;

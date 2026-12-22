@@ -27,6 +27,7 @@ html.pages-open .labbtn,html.arc-open .labbtn{display:none}
 .lab .hd button{padding:8px 12px;border-radius:10px;color:#a9a59d;transition:background .2s,color .2s}
 .lab .hd button:hover{color:var(--fg);background:rgba(var(--fgrgb),.07)}
 .lab .hd button[aria-selected=true]{background:var(--lime);color:#050505}
+.lab .hd .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .lab .hd .x{margin-left:auto;width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:18px;background:var(--fg);color:#050505}
 .lab .hd .x:hover{background:var(--lime);color:#050505}
 .lab .pn{position:relative;display:none;padding:18px;overflow:auto;min-height:0;overscroll-behavior:contain}
