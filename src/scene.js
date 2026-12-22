@@ -1,4 +1,5 @@
-import * as THREE from 'three';
+import {AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer} from 'three';
+const THREE={AdditiveBlending,AmbientLight,BackSide,BoxGeometry,BufferAttribute,BufferGeometry,CanvasTexture,Color,ConeGeometry,CylinderGeometry,DirectionalLight,DoubleSide,Group,IcosahedronGeometry,Mesh,MeshBasicMaterial,MeshStandardMaterial,PerspectiveCamera,PlaneGeometry,Points,Raycaster,RingGeometry,Scene,ShaderMaterial,SphereGeometry,Sprite,SpriteMaterial,Vector2,Vector3,WebGLRenderer};
 
 const NOISE = `
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
@@ -187,7 +188,11 @@ const W = {
     this.last=performance.now();
     const hc=document.documentElement.classList;let covT=0;
     // pause when the tab is hidden, or ~0.8s after a full-screen page/arcade has covered the planet
-    const loop=(t)=>{this._raf=requestAnimationFrame(loop); const cov=hc.contains('pages-open')||hc.contains('arc-open'); if(cov){covT=covT||t}else covT=0; if(document.hidden||(cov&&t-covT>800)){this.last=t;return;} const dt=Math.min(.05,(t-this.last)/1000);this.last=t;this.frame(dt);};
+    const loop=(t)=>{this._raf=requestAnimationFrame(loop); const cov=hc.contains('pages-open')||hc.contains('arc-open'); if(cov){covT=covT||t}else covT=0; if(document.hidden||(cov&&t-covT>800)){this.last=t;return;} const dt=Math.min(.05,(t-this.last)/1000);this.last=t;this.frame(dt);this.adapt(dt);};
+    // adaptive quality: if frames stay slow (<~40fps) for ~2s, step the pixel ratio down (2 -> 1.5 -> 1 -> .75)
+    let slow=0,fast=0;
+    this.adapt=(dt)=>{ if(!this.webgl||dt<=0)return; if(dt>1/40){slow+=dt;fast=0}else{fast+=dt;slow=Math.max(0,slow-dt*.5)}
+      if(slow>2&&this.dpr>.75){slow=0;this.dprCap=Math.max(.75,+(this.dpr-.5).toFixed(2));this.layout()} };
     this._raf=requestAnimationFrame(loop);
     return {webgl:this.webgl};
   },
@@ -288,7 +293,7 @@ const W = {
     this.vw=vw;this.vh=vh;
     const portrait=vh>vw*1.05;
     this.mobile=vw<760;
-    const dpr=Math.min(devicePixelRatio||1,this.mobile?1.5:2); this.dpr=dpr;
+    const dpr=Math.min(devicePixelRatio||1,this.mobile?1.5:2,this.dprCap||9); this.dpr=dpr;
     let rpx,crownY;
     if(portrait){ rpx=vw*.95; crownY=vh*.57; }
     else { rpx=Math.min(vw*.62,vh*1.15); crownY=vh*.55; }

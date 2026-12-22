@@ -27,3 +27,8 @@
 - New `src/char.js`: breathing, random blinks, pupils + head follow the pointer, leans against the planet's spin (`KKWorld.vy`), falls asleep after 30s idle (eyes shut, head tilts, lime z's), hops twice when you come back from winning an arcade game.
 - Click / Enter on the character: he hops and gives a tip in a speech bubble (palette shortcut, arcade, terminal, contact). Greets on load.
 - SVG: eyes, lids, brows split into groups so they animate independently. Loop pauses when covered/hidden; reduced motion keeps him still.
+
+## Cycle 4 (2026-12-22): performance
+- three.js now imported by name, so esbuild tree-shakes it: scene bundle 782 KB → 588 KB minified; whole site 255 KB → 202 KB gzipped.
+- Adaptive quality: if the planet stays under ~40fps for ~2s, the pixel ratio steps down (2 → 1.5 → 1 → 0.75). Verified in a software-GL browser.
+- (Already present and checked: DPR cap, tab-hidden pause, 2D canvas fallback without WebGL. Added in cycle 1: pause while covered.)
